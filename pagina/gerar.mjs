@@ -3,29 +3,27 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import assert from 'node:assert/strict'
 
-const raiz = dirname(fileURLToPath(import.meta.url))
-const destino = join(raiz, 'dist')
-const ler = caminho => readFileSync(join(raiz, caminho), 'utf8')
-const manifesto = ler('../Android/app/src/main/AndroidManifest.xml')
-const versao = manifesto.match(/android:versionName="(\d+\.\d+\.\d+)"/)[1]
-const sdk = manifesto.match(/android:minSdkVersion="(\d+)"/)[1]
-const arquivo = `Cubo-Prime-${versao}.apk`
-const [sha, nome] = ler(`../distribuicao/${arquivo}.sha256`).trim().split(/\s+/)
-const { bytes, android, sdkMinimo, certificadoSha256 } = JSON.parse(ler(`../distribuicao/${arquivo}.json`))
-assert.equal(sdk, String(sdkMinimo))
-assert.match(sha, /^[a-f0-9]{64}$/)
-assert.match(certificadoSha256, /^[a-f0-9]{64}$/)
-assert.equal(nome, arquivo)
-assert.ok(Number.isSafeInteger(bytes) && bytes > 0)
-assert.match(String(android), /^\d+(\.\d+)?$/)
+import { versao, arquivo, caminho, site, repositorio, sha, bytes, android, soma, conferirApk } from '../distribuicao/versao.mjs'
 
-const repo = 'https://github.com/aloirr/cuboprime'
+const raiz = dirname(fileURLToPath(import.meta.url))
+const local = process.env.CUBO_APK
+const destino = join(raiz, local ? 'com-apk/dist' : 'dist')
+const ler = caminho => readFileSync(join(raiz, caminho), 'utf8')
+const repo = 'https://github.com/' + repositorio
+if (local) {
+  const conteudo = readFileSync(local)
+  conferirApk(conteudo)
+  mkdirSync(join(destino, 'android'), { recursive: true })
+  writeFileSync(join(destino, caminho), conteudo)
+  writeFileSync(join(destino, caminho + '.sha256'), soma)
+}
+
 const campos = {
   REPO: repo,
-  LANCAMENTO: `${repo}/releases/tag/v${versao}`,
-  APK: `${repo}/releases/download/v${versao}/${arquivo}`,
+  SOMA: `${repo}/blob/main/distribuicao/${arquivo}.sha256`,
+  APK: local ? caminho : `${repo}/releases/download/v${versao}/${arquivo}`,
   JOGAR: 'https://cubo-prime.sweetpesto.chatgpt.site/',
-  CAPA: `https://raw.githubusercontent.com/aloirr/cuboprime/v${versao}/Cubo-Prime/art/abertura.webp`,
+  CAPA: `${site}/arte/abertura.webp`,
   ARQUIVO: arquivo,
   ANDROID: android,
   VERSAO: versao,

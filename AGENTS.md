@@ -12,4 +12,4 @@ Siga o padrão de integração contínua do ecossistema Macuxi para novos projet
 
 ## Distribuição
 
-O APK assinado fica nas versões do GitHub. Só publique arquivos conferidos pelo verificador oficial. Não inclua fotos originais, histórico de partidas, credenciais, chaves privadas, arquivos de ambiente ou assinaturas de teste. O ramo de distribuição não publica o servidor do jogo. Gere a página com `node pagina/gerar.mjs` e envie apenas o conteúdo de `pagina/dist` à hospedagem.
+O APK assinado fica nas versões do GitHub. Só publique arquivos conferidos pelo verificador oficial. Não inclua fotos originais, histórico de partidas, credenciais, chaves privadas, arquivos de ambiente ou assinaturas de teste. O ramo de distribuição não publica o servidor do jogo. Gere a página de acordo com o [guia de distribuição](pagina/README.md) e publique somente a saída estática validada. O envio de anexos parte de um rascunho vazio e deixa a publicação da versão para uma etapa separada.

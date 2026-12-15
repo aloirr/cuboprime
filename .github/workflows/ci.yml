@@ -30,7 +30,7 @@ jobs:
       - name: Testar a página estática
         run: |
           node pagina/gerar.mjs
-          node --test --test-isolation=none pagina/testes.mjs
+          node --test --test-isolation=none pagina/testes.mjs distribuicao/testes.mjs
       - name: Compilar e testar o jogo
         working-directory: Cubo-Prime
         run: |
