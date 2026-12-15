@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 
-const pasta = fileURLToPath(new URL('./dist/', import.meta.url))
+import { arquivo, caminho, conferirApk, soma, sha } from '../distribuicao/versao.mjs'
+
+const local = process.env.CUBO_APK
+const pasta = fileURLToPath(new URL(local ? './com-apk/dist/' : './dist/', import.meta.url))
 const ler = nome => readFileSync(join(pasta, nome), 'utf8')
 const pagina = ler('index.html')
 const css = ler('estilo.css')
@@ -14,13 +17,15 @@ const apk = pagina.match(/id="baixar" href="([^"]+)"/)[1]
 const jogo = pagina.match(/id="jogar" href="([^"]+)"/)[1]
 
 test('O APK e o jogo usam endereços públicos HTTPS sem depender de scripts', () => {
-  assert.match(apk, /^https:\/\/github\.com\/aloirr\/cuboprime\/releases\/download\/v(\d+\.\d+\.\d+)\/Cubo-Prime-\1\.apk$/)
+  if (local) {
+    assert.equal(apk, caminho)
+    conferirApk(readFileSync(join(pasta, caminho)))
+    assert.equal(ler(caminho + '.sha256'), soma)
+  } else assert.match(apk, /^https:\/\/github\.com\/aloirr\/cuboprime\/releases\/download\/v(\d+\.\d+\.\d+)\/Cubo-Prime-\1\.apk$/)
   assert.equal(jogo, 'https://cubo-prime.sweetpesto.chatgpt.site/')
   assert.doesNotMatch(pagina, /{{|sandbox:|file:\/\/|javascript:|\.zip|<base |<iframe/)
-  const [nome] = apk.split('/').slice(-1)
-  const sha = ler('../../distribuicao/' + nome + '.sha256').split(' ')[0]
   assert.ok(pagina.includes(sha))
-  assert.ok(pagina.includes(nome))
+  assert.ok(pagina.includes(arquivo))
   assert.ok(pagina.includes(`<a href="${apk}">Baixar APK</a>`))
   assert.match(pagina, /Android \d+\+ · Versão \d+\.\d+\.\d+ · \d+,\d MB/)
 })
@@ -40,9 +45,10 @@ test('A página só contém recursos públicos utilizados e mantém as referênc
       usados.add(valor)
     }
   }
+  if (local) usados.add(caminho + '.sha256')
   assert.deepEqual([...usados].sort(), arquivos.sort())
   assert.equal(arquivos.filter(f => f.endsWith('.jpg')).length, 3)
-  assert.ok(arquivos.every(f => /\.(?:html|js|css|webp|jpg|woff2|svg|txt|png)$/.test(f)))
+  assert.ok(arquivos.every(f => (local && [caminho, caminho + '.sha256'].includes(f)) || /\.(?:html|js|css|webp|jpg|woff2|svg|txt|png)$/.test(f)))
   assert.ok([...pagina.matchAll(/<img [^>]+>/g)].every(([img]) => img.includes('alt="')))
   assert.match(pagina, /default-src 'none'/)
   assert.match(css, /prefers-reduced-motion/)

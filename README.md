@@ -1,6 +1,6 @@
 # Cubo Prime · Jornada Heroica
 
-[**Baixar APK para Android**](https://github.com/aloirr/cuboprime/releases/download/v1.0.2/Cubo-Prime-1.0.2.apk) · [**Jogar no navegador**](https://cubo-prime.sweetpesto.chatgpt.site/) · [Guia do jogo](Cubo-Prime/README.md)
+[**Baixar para Android**](https://baixar-cuboprime.sweetpesto.chatgpt.site/) · [**Jogar no navegador**](https://cubo-prime.sweetpesto.chatgpt.site/) · [Guia do jogo](Cubo-Prime/README.md)
 
 ![Samuel, Gustavo e Alexandre na Feira de Aurélia](pagina/telas/aurelia.jpg)
 
@@ -34,10 +34,10 @@ Com as dependências do jogo instaladas, na raiz:
 ```sh
 (cd Cubo-Prime && npm test && npm run test:routes && node tools/corretor-redundancias.cjs)
 node pagina/gerar.mjs
-node --test pagina/testes.mjs
+node --test --test-isolation=none pagina/testes.mjs distribuicao/testes.mjs
 node scripts/verificar.mjs
 ```
 
 O teste de interface usa Chromium e o jogo compilado. Em Linux, execute `(cd Cubo-Prime && npm run test:ui)`. A verificação adicional de assinatura e recursos é descrita no [guia do Android](Android/README.md).
 
-A [página de distribuição](pagina/README.md) é estática. Os links de instalação apontam para a versão correspondente no GitHub. O processo de teste não publica binários, não acessa salas reais e usa uma chave descartável.
+A [página de distribuição](pagina/README.md) é estática. A página pública serve o instalador assinado e permite comparar sua soma com a versão do GitHub. O processo de teste não publica binários, não acessa salas reais e usa uma chave descartável.
