@@ -1,0 +1,85 @@
+name: Cubo Prime
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cuboprime-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  jogo:
+    name: Jogo e página
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Conferir arquivos e sintaxe
+        run: node scripts/verificar.mjs
+      - name: Testar a página estática
+        run: |
+          node pagina/gerar.mjs
+          node --test --test-isolation=none pagina/testes.mjs
+      - name: Compilar e testar o jogo
+        working-directory: Cubo-Prime
+        run: |
+          npm ci --no-fund --no-audit
+          npm run build
+          node --test --test-isolation=none test/*.test.mjs
+          node tools/corretor-redundancias.cjs
+          npm run test:routes
+
+  android:
+    name: Android de teste
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Preparar o SDK e o cliente
+        run: |
+          if [[ ! -e "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/aapt2" ]]; then
+            sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          (cd Cubo-Prime && npm ci --no-fund --no-audit)
+          node Android/tools/empacotar.mjs Cubo-Prime
+      - name: Montar e conferir o APK com assinatura descartável
+        working-directory: Android
+        run: |
+          export CUBO_CHAVES="$(mktemp -d "$RUNNER_TEMP/cubo-XXXXXX")"
+          bash montar.sh --nova-chave
+          python3 tests/verificar.py dist/Cubo-Prime-*.apk
+
+  ci-ok:
+    name: ci-ok
+    needs: [jogo, android]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: conferir
+        env:
+          JOGO: ${{ needs.jogo.result }}
+          ANDROID: ${{ needs.android.result }}
+        run: |
+          test "$JOGO" = success
+          test "$ANDROID" = success

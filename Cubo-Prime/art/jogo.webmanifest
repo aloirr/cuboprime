@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Cubo Prime · O Castelo do Eclipse",
+  "short_name": "Cubo Prime",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0e1225",
+  "background_color": "#0e1225",
+  "icons": [
+    {
+      "src": "/cubo-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/cubo-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

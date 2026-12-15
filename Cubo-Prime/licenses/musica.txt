@@ -1,0 +1,14 @@
+Cubo Prime · Jornada Heroica
+Trilha instrumental original. As composições, a edição e a mixagem são próprias do jogo.
+Partituras e renderização disponíveis em tools/orquestra.
+
+As gravações de instrumentos são da VS Chamber Orchestra, Community Edition,
+da Versilian Studios. Sam Gossner e Simon Dalzell (Ivy Audio) gravaram os
+instrumentos. Elan Hickler (Soundemote) editou as amostras.
+https://vis.versilstudios.com/vsco-community.html
+https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+O aplicativo toca apenas as mixagens finais em MP3. As faixas não contêm
+trechos de gravações ou melodias de outros jogos.

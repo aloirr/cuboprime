@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cubo Prime</string>
+    <string name="webview">Atualize o Android System WebView ou o Chrome pela Play Store para abrir o jogo neste aparelho.</string>
+    <string name="error">O Android interrompeu o jogo. Se acontecer de novo, atualize o Android System WebView ou o Chrome na Play Store.</string>
+    <string name="interrupted">O jogo fechou durante a abertura. Se voltar a acontecer, atualize o Android System WebView ou o Chrome.</string>
+    <string name="slow">A abertura está demorando. Você pode aguardar ou tentar de novo.</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="browser">Jogar no navegador</string>
+    <string name="browser_notice">O navegador usa internet e tem partidas salvas separadas.</string>
+    <string name="missing_browser">Instale ou atualize um navegador para abrir o jogo online.</string>
+    <string name="loading">Abrindo o Cubo Prime</string>
+    <color name="night">#0B1227</color>
+    <color name="cyan">#61F6E1</color>
+    <style name="Cubo" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/cyan</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

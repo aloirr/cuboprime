@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:gravity="center" android:orientation="vertical"
+    android:clickable="true" android:background="@color/night">
+    <ImageView android:layout_width="108dp" android:layout_height="108dp"
+        android:contentDescription="@string/loading" android:src="@drawable/emblema"/>
+    <ProgressBar style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="96dp" android:layout_height="8dp"
+        android:indeterminate="true" android:indeterminateTint="@color/cyan"
+        android:layout_marginTop="12dp"/>
+</LinearLayout>

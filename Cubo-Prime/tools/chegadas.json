@@ -1,0 +1,26 @@
+[
+ {"host":"Dália","role":"Guardiã do sino","place":"Aurélia","district":"Feira do Sino","lines":[
+ "Bem-vindos a Aurélia, cavaleiros! Eu sou Dália.",
+ "Nossa feira reúne colheitas e invenções das três ilhas.",
+ "A Fênix Solar roubou a luz dos jardins.",
+ "E Nix fechou a ponte. As mercadorias pararam de chegar!",
+ "Perguntem no lado oeste pelo produto, e no leste pela cor do toldo.",
+ "Juntem as pistas e mostrem a faísca na banca certa!"
+ ]},
+ {"host":"Anselmo","role":"Capitão do porto","place":"Porto Coral","district":"Praça das Fontes","lines":[
+ "Cavaleiros, bem-vindos a Porto Coral! Sou o capitão Anselmo.",
+ "Os navegantes se encontram nesta praça para trocar mapas.",
+ "A Medusa de Cristal enfeitiçou nossas fontes.",
+ "E o Leviatã está virando os barcos no cais!",
+ "Três mensageiros escondidos na multidão guardam os selos da maré.",
+ "Olhem no caderno o símbolo e a cor do manto do primeiro."
+ ]},
+ {"host":"Estela","role":"Maestrina","place":"Celéstia","district":"Festa das Lanternas","lines":[
+ "Bem-vindos a Celéstia, cavaleiros! Eu sou Estela.",
+ "Aqui, a gente canta para acender as estrelas.",
+ "O Oráculo do Tempo parou nosso relógio.",
+ "Atlas apagou os faróis e trancou o portal do castelo.",
+ "Encontrem três músicos entre os convidados da festa.",
+ "Ouçam a nota de cada um. Depois, toquem a melodia no palco!"
+ ]}
+]

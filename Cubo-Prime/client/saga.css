@@ -1,0 +1,180 @@
+/* The shared ship appears at the first fork. Epilogues use the same panel grid. */
+.sagaScreen{position:absolute;inset:0;overflow:auto;background:#0a1027;overscroll-behavior:contain;isolation:isolate}
+.sagaLayout{--gap:clamp(15px,3vh,30px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(425px,43vw,680px);min-height:100%;position:relative;background:radial-gradient(ellipse 60% 75% at 90% 0%,#31316a65,transparent),linear-gradient(145deg,#101638,#0b1026 85%)}
+.sagaHead{position:absolute;z-index:2;top:var(--top);left:var(--left);right:var(--right);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.sagaHead b{white-space:nowrap;font:800 .88rem Name,Body;color:#fff0b2;text-transform:uppercase;letter-spacing:.13em;padding:9px 16px;border:1px solid #ffdc8f66;background:#0c112ada;border-radius:40px;box-shadow:0 3px 10px #060e2c55}
+.sagaHead .round{pointer-events:auto}
+.sagaFrame{width:100%;aspect-ratio:16/9;background-size:201% 201%;background-repeat:no-repeat;background-color:#181936}
+.sagaFrame.atlas0{background-image:url(/desfechos.webp)}
+.sagaFrame.atlas1{background-image:url(/destinos.webp)}
+.sagaFrame.tile0{background-position:0 0}
+.sagaFrame.tile1{background-position:100% 0}
+.sagaFrame.tile2{background-position:0 100%}
+.sagaFrame.tile3{background-position:100% 100%}
+.sagaVista{position:relative;isolation:isolate;overflow:hidden;container-type:size;min-height:280px;align-self:stretch}
+.sagaVista .sagaFrame{position:absolute;width:auto;height:100%;height:max(100%,56.25cqw);left:50%;top:50%;transform:translate(-50%,-50%)}
+.sagaFrame.forkArt{background-image:url(/escolhas.webp);background-size:302% 201.5%;aspect-ratio:1;height:max(100%,100cqw)}
+.sagaVista:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 78%,#0f1533dc),linear-gradient(0deg,#090b224f,transparent 26%,transparent 75%,#090c2540)}
+.sagaText{margin:auto 0;position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--gap);padding:calc(var(--top) + 53px) max(var(--right),4vw) max(var(--bottom),5vh) 3vw;min-width:0}
+.sagaText h1{font:850 clamp(1.75rem,3.1vw,3.5rem)/1.05 Name,Body;color:#fff6d9;text-wrap:balance;letter-spacing:-.027em}
+.sagaText>p,.chapterLoot p,.memory p{font-size:clamp(1rem,1.18vw,1.19rem);line-height:1.43;color:#e2e8ff;text-wrap:pretty}
+.voteLine,.voter,.voteLine>div,.sigil,.pathCard,.pathCard i,.voteFoot,.awaitVotes,.seals,.seals span,.chapterLoot>b,.pastRoutes li,.endingFlare{display:flex;align-items:center}
+.voteLine{gap:15px;min-height:34px}
+.voter{opacity:.58;margin-right:-6px;--size:33px;position:relative}
+.voter.current,.voter.voted{opacity:1}
+.voter.voted:before{position:absolute;content:"✓";right:-3px;bottom:-1px;background:var(--aqua);border-radius:50%;font-size:.8rem;font-weight:1000;color:#09152d;width:16px;line-height:16px;text-align:center}
+.voteLine small{font-weight:800;color:#d7ddfa}
+.paths{display:grid;gap:12px}
+.pathCard{position:relative;width:100%;min-height:92px;justify-content:flex-start;gap:16px;padding:15px 18px;border:1px solid #adbfff54;background:linear-gradient(125deg,#26356387,#18204199);border-radius:18px;text-align:left;box-shadow:inset 0 1px 1px #ffffff16;transition:background .15s,border-color .15s}
+.pathCard[aria-pressed=true]{border-color:var(--seal);box-shadow:0 0 0 1px var(--seal),0 5px 23px #060a214d;background:linear-gradient(115deg,#334875db,#19294b)}
+.pathCard:disabled[aria-pressed=true]{opacity:1}
+.sigil{width:44px;height:44px;border-radius:50%;color:var(--seal);background:#0a1433a1;box-shadow:inset 0 0 0 1px currentColor;justify-content:center;flex:none}
+.sigil svg{width:52%;height:52%}
+.pathText{display:grid;gap:3px;flex:1}
+.pathText strong{font:800 clamp(1.08rem,1.38vw,1.42rem)/1.16 Name,Body}
+.pathText>span{font-weight:650;color:#cbd6ef;font-size:.97rem}
+.pathText small{color:var(--seal);font-size:.91rem;font-weight:820}
+.pathCard i{width:23px;height:23px;border-radius:50%;justify-content:center;box-shadow:inset 0 0 0 1px #9ab2d7a4;flex:none}
+.pathCard[aria-pressed=true] i{background:var(--seal);color:#0b152c;box-shadow:none}
+.pathCard i svg{width:16px;stroke-width:3.4}
+.voteFoot{gap:12px;align-items:stretch}
+.voteFoot>*{flex:1.4;padding:11px 13px;min-height:49px}
+.voteFoot>.glass{flex:1}
+.voteNote{font-size:.93rem!important;text-align:center;color:#b8c5ee!important}
+.awaitVotes{color:var(--aqua);justify-content:center;gap:6px;font-weight:800;min-width:0}
+.seals{gap:6px;justify-content:space-between;flex-wrap:wrap}
+.seals span{font-size:.92rem;font-weight:750;gap:5px;color:var(--seal)}
+.seals span svg{width:1.1em}
+.seals span b{font:900 1rem Name,Body}
+.pastRoutes{list-style:none;padding:0;margin:0}
+.pastRoutes li{gap:10px;padding:7px 0;font-size:.95rem}
+.pastRoutes li b{flex:1}
+.pastRoutes li span,.pastRoutes li svg{color:var(--seal)}
+.chronicle summary{cursor:pointer;min-height:46px;padding:12px 2px;font:800 1.06rem Name,Body;color:var(--gold)}
+.chronicle details{border-top:1px solid var(--rim)}
+.chronicle .journeyRow{gap:8px}
+.chronicle .journeyRow strong{font-size:.98rem}
+.chronicle .journeyRow svg{flex:none}
+.chronicle>.btn{margin-top:18px}
+.chronicle .seals{margin:15px 0 6px}
+.chronicle .seals+p,.albumHint{font-size:.98rem;color:var(--secondary);margin-bottom:8px}
+.chapterLoot{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:13px;row-gap:6px;padding:22px 0;position:relative;align-items:center}
+.chapterLoot .runeBurst{grid-area:1/1/4/2}
+.chapterLoot>p,.chapterLoot>span,.chapterLoot>b{grid-column:2}
+.chapterLoot .airGlow{opacity:.51}
+.chapterLoot span{color:var(--aqua);font-weight:800}
+.chapterLoot>b,.endingFlare{color:var(--gold);gap:8px}
+.endingFlare{font-size:.95rem;font-weight:800}
+.endingFlare svg{width:24px;height:24px}
+.sagaText blockquote,.memory blockquote{margin:2px 0;font:italic 740 clamp(1.02rem,1.45vw,1.4rem)/1.35 Body;color:var(--gold);border-left:3px solid #ffcd67;padding:1px 0 2px 15px}
+.albumGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0}
+.memento{min-width:0;border-radius:14px;background:#171f42;border:1px solid #92bcff59;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.memento b{padding:9px 6px;font:800 .95rem Name,Body}
+.memento.sealed{color:#becbe0;min-height:92px;background:#0c112d91;border-color:#a6c2ea33}
+.memory{display:grid;gap:16px}
+.memory .sagaFrame{border-radius:17px}
+@media(max-aspect-ratio:11/10),(max-width:730px) and (orientation:portrait){
+ .sagaLayout{display:flex;flex-direction:column;justify-content:flex-start;--gap:clamp(11px,1.9vh,21px)}
+ .sagaVista{min-height:clamp(164px,55vw,45vh);flex:auto}
+ .sagaVista:after{background:linear-gradient(0deg,#0e1430 0%,transparent 27%,transparent 73%,#080d2444)}
+ .sagaText{margin:0 auto;width:min(100%,630px);padding:0 max(var(--right),5vw) max(var(--bottom),2vh) max(var(--left),5vw);flex:none}
+ .sagaText h1{font-size:clamp(1.59rem,6vw,2.8rem)}
+ .pathCard{min-height:0;padding:12px 13px;gap:12px}
+}
+@media(max-height:745px) and (orientation:portrait){
+ .sagaVista{min-height:clamp(109px,22vh,166px)}
+ .sagaLayout{--gap:10px}
+ .sagaText>p{line-height:1.28}
+ .pathCard{padding:9px 12px;gap:10px}
+ .voteFoot>*,.sagaHead .round{min-height:44px}
+ .sagaHead .round{width:44px;height:44px}
+ .pathText{gap:1px}
+ .paths{gap:8px}
+ .sagaHead b{font-size:.78rem}
+ .sigil{width:34px;height:34px}
+ .voteFoot{gap:7px}
+}
+@media(max-height:610px) and (min-aspect-ratio:11/10){
+ .sagaLayout{--gap:10px;grid-template-columns:38% minmax(0,1fr)}
+ .sagaVista{min-height:280px}
+ .sagaScreen .sagaHead{right:63%;align-items:flex-start;gap:9px}
+ .sagaHead b{letter-spacing:.04em;font-size:.79rem;padding:9px 12px}
+ .sagaHead .round{width:42px;height:42px;flex:none}
+ .sagaText{padding:max(12px,env(safe-area-inset-top)) max(var(--right),3vw) max(12px,env(safe-area-inset-bottom)) 15px}
+ .sagaText>p{line-height:1.28}
+ .sagaText h1{font-size:1.63rem}
+ .paths{grid-template-columns:1fr 1fr;gap:10px}
+ .pathCard{padding:12px 10px;gap:7px}
+ .pathText strong{font-size:1rem}
+ .pathText span,.pathText small{font-size:.875rem}
+ .pathCard .sigil{height:28px;width:28px}
+ .pathCard i{display:none}
+ .voteFoot>*{min-height:43px}
+ .sagaText .plain{min-height:37px;padding:6px}
+ .sagaHead{flex-wrap:wrap}
+ .voteNote{font-size:.87rem!important}
+}
+@media(max-width:760px) and (orientation:landscape){
+ .sagaLayout{--gap:8px;grid-template-columns:30% minmax(0,1fr)}
+ .pathCard .sigil{display:none}
+ .pathCard{min-height:68px;padding:8px}
+ .sagaText h1{font-size:1.31rem}
+ .sagaScreen .sagaHead{right:70%;flex-direction:column}
+ .sagaHead b{font-size:.74rem;padding:9px 11px}
+ .closingScreen .sagaText>p{font-size:.94rem}
+ .sagaText blockquote{font-size:.96rem;line-height:1.2}
+ .endingFlare{font-size:.85rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .closingScreen .sagaText h1,.closingScreen .sagaText>p,.closingScreen .sagaText blockquote{animation:sagaReveal .45s ease-out both}
+ .pathCard[aria-pressed=true] .sigil svg{animation:chime .41s ease-out both}
+ .sagaVista .lightSweep{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(110deg,transparent 32%,var(--glow) 50%,transparent 68%);animation:sweep .66s ease-out both;mix-blend-mode:screen}
+ @keyframes sweep{from{opacity:0;transform:translate(-85%)}30%{opacity:.39}to{opacity:0;transform:translate(86%)}}
+ @keyframes chime{0%{transform:scale(.44)}50%{transform:scale(1.28)}}
+ .closingScreen .sagaText blockquote{animation-delay:.27s}
+ @keyframes sagaReveal{from{opacity:.2;transform:translateY(6px)}}
+}
+.forkList{margin:14px 0;display:grid;gap:8px}
+.forkBack{background:#0a102a94;border-radius:13px;border:1px solid #a6c2ea40;padding:11px 12px;min-height:56px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+.forkBack:hover,.forkBack:focus-visible{border-color:var(--seal)}
+.forkBack small{color:#c4cfec;font-size:.84rem}
+.forkBack b{font:800 1rem/1.25 Name,Body}
+.forkBack span{grid-area:1/2/3/3;color:var(--seal);display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:750}
+.forkBack svg{width:17px;height:17px}
+.routeStory{font-size:1rem;line-height:1.36;color:var(--secondary);margin:10px 0}
+@media(max-width:520px){
+ .chapterLoot{gap:6px 12px}
+ .chapterLoot .runeBurst{width:47px;height:47px;margin:3px}
+ .chapterLoot>span{font-size:.9rem}
+ .chapterLoot>p{font-size:1rem}
+ .sigil{width:36px;height:36px}
+}
+@media(min-width:355px) and (orientation:portrait){
+ .paths{grid-template-columns:1fr 1fr;gap:10px}
+ .pathCard{position:relative;flex-direction:column;text-align:center;gap:7px;padding:13px 6px}
+ .pathCard i{position:absolute;top:11px;right:10px;width:18px;height:18px}
+ .pathCard i svg{width:12px}
+ .pathText{min-width:0;grid-template-rows:1fr auto auto;align-items:center}
+ .pathText strong{font-size:1rem;text-wrap:balance}
+ .pathText>span,.pathText small{font-size:.88rem}
+ .pathText small{margin-top:3px}
+ .voteLine{min-height:24px}
+ .voteLine .voter{--size:29px}
+}
+@media(max-width:354px){
+ .pathCard i{display:none}
+ .pathText>span{font-size:.9rem}
+}
+@media (min-width:900px) and (max-height:615px) and (orientation:landscape){
+ .sagaLayout{grid-template-columns:41% minmax(0,1fr)}
+}
+.shipWindow{overflow:hidden;position:relative;border-radius:16px;margin:14px 0;max-height:clamp(130px,34vh,297px);display:grid;place-items:center}
+.shipWindow .sagaFrame{width:100%;margin:auto;align-self:center}
+.shipWindow p{position:absolute;bottom:0;margin:0;padding:12% 6% 5%;width:100%;color:white;font-weight:840;text-align:center;background:linear-gradient(transparent,#060e2df7)}
+.levelStats,.levelStats>span{display:flex;align-items:center;flex-wrap:wrap;gap:.33em}
+.levelStats{column-gap:.77em}
+.levelStats svg{width:1.12em;height:1.12em}
+.levelStats>span:first-child{color:#ff9dc0}
+.levelStats>span:nth-child(2){color:#9cd6ff}
+.levelStats>span:nth-child(3){color:var(--gold)}
+@media(max-height:480px){.shipWindow{max-height:94px;margin:7px auto}.shipWindow .sagaFrame{margin-top:-15%}.shipWindow p{padding:11px;font-size:.95rem}}

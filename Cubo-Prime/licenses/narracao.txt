@@ -1,0 +1,10 @@
+O Décimo Terceiro Toque · Cubo Prime
+Trilha musical e mixagem de voz em tools/orquestra/historia.py.
+Locução sintética local, Piper pt_BR-faber-medium (22.050 Hz).
+Modelo e ficha: https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium
+Conjunto de voz: https://github.com/OHF-Voice/voice-datasets (CC0).
+
+Recepções com vozes sintéticas do Kokoro-82M v1.0, pf_dora e pm_santa.
+Modelo Apache 2.0, https://huggingface.co/hexgrad/Kokoro-82M
+Conversão ONNX, https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+Cenas e tempos de fala em tools/trilha.py e tools/chegadas.py.

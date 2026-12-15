@@ -1,0 +1,83 @@
+{
+ "duration": 52.348,
+ "cues": [
+  {
+   "shot": "ceu",
+   "line": "Nas ilhas do alto, o sol não nascia sozinho.",
+   "at": 1.84,
+   "end": 4.371
+  },
+  {
+   "shot": "ceu",
+   "line": "Toda manhã, três cidades acordavam ao som de um sino.",
+   "at": 4.791,
+   "end": 7.705
+  },
+  {
+   "shot": "ilhas",
+   "line": "A primeira badalada acendia Aurélia. A segunda, Porto Coral. A terceira, Celéstia.",
+   "at": 8.655,
+   "end": 14.463
+  },
+  {
+   "shot": "ilhas",
+   "line": "Era o coração do Cubo Prime que tocava.",
+   "at": 14.803,
+   "end": 16.782
+  },
+  {
+   "shot": "eclipse",
+   "line": "Mas, naquela manhã, o sino tocou treze vezes.",
+   "at": 17.842,
+   "end": 20.701
+  },
+  {
+   "shot": "umbra",
+   "line": "Do Castelo do Eclipse, o imperador Umbra partiu o Cubo.",
+   "at": 21.601,
+   "end": 24.502
+  },
+  {
+   "shot": "umbra",
+   "line": "Ele queria uma noite sem fim.",
+   "at": 24.822,
+   "end": 26.309
+  },
+  {
+   "shot": "familia",
+   "line": "Na feira de Aurélia, uma faísca pousou na mão de Samuel.",
+   "at": 27.349,
+   "end": 30.48
+  },
+  {
+   "shot": "samuel",
+   "line": "O pequeno arqueiro ouviu uma voz. “Ainda dá tempo.”",
+   "at": 30.93,
+   "end": 34.302
+  },
+  {
+   "shot": "gustavo",
+   "line": "Gustavo, seu irmão, ergueu a Espada do Rei. A luz do paladino revelou um caminho.",
+   "at": 34.812,
+   "end": 39.716
+  },
+  {
+   "shot": "alexandre",
+   "line": "Alexandre, o pai dos dois, fez uma promessa.",
+   "at": 40.196,
+   "end": 42.869
+  },
+  {
+   "shot": "viagem",
+   "line": "“Vamos juntos. E vamos trazer a manhã de volta.”",
+   "at": 43.289,
+   "end": 46.423
+  },
+  {
+   "shot": "feira",
+   "line": "Alguém na feira viu de onde veio a faísca. Quem será?",
+   "at": 47.403,
+   "end": 50.898
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "drizzle-kit": "^0.31.8",
+    "drizzle-orm": "^0.45.1",
+    "esbuild": "^0.25.12",
+    "lucide-static": "^1.91.0",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.160.1"
+  },
+  "name": "cubo-prime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dev": "node tools/dev.mjs",
+    "test:routes": "node tools/branches.mjs",
+    "test:ui": "node tools/choices.cjs && node tools/offline.cjs && node tools/touch.cjs && node tools/battle.cjs && node tools/checkpoint-room.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

@@ -1,0 +1,21 @@
+# Chaves e configuração local de publicação
+.env*
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+*.pfx
+senha
+.cubo-prime-android/
+.openai/
+*.apk
+*.aab
+*.idsig
+
+# Dependências e artefatos locais
+node_modules/
+dist/
+__pycache__/
+*.log
+.DS_Store
