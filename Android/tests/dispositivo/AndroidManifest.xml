@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.com.cuboprime.conferir">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <queries><package android:name="br.com.cuboprime.jornada"/></queries>
+    <application android:label="Prova de recursos" android:allowBackup="false" android:hasCode="true" android:testOnly="true"/>
+    <instrumentation android:name="br.com.cuboprime.jornada.Prova" android:targetPackage="br.com.cuboprime.conferir"/>
+</manifest>

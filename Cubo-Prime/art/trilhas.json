@@ -1,0 +1,66 @@
+{
+  "alvorada": {
+    "titulo": "Quando o céu acorda",
+    "amostras": 3528000
+  },
+  "aurelia": {
+    "titulo": "Feira dos ventos",
+    "amostras": 3402000
+  },
+  "coral": {
+    "titulo": "Maré de vidro",
+    "amostras": 3681391
+  },
+  "celestia": {
+    "titulo": "Festa das lanternas",
+    "amostras": 3735529
+  },
+  "castelo": {
+    "titulo": "O relógio sem sombra",
+    "amostras": 3528000
+  },
+  "batalha": {
+    "titulo": "Aço e constelações",
+    "amostras": 4233600
+  },
+  "umbra": {
+    "titulo": "A hora de Umbra",
+    "amostras": 4233600
+  },
+  "triunfo": {
+    "titulo": "Três corações",
+    "amostras": 241227
+  },
+  "conves": {
+    "titulo": "Cartas do convés",
+    "amostras": 1764000
+  },
+  "queda": {
+    "titulo": "Outra chance",
+    "amostras": 236817
+  },
+  "amanha": {
+    "titulo": "Amanhã, juntos",
+    "amostras": 4032000
+  },
+  "sinos": {
+    "titulo": "Sinos de Celéstia",
+    "amostras": 264600
+  },
+  "lenda": {
+    "titulo": "O décimo terceiro toque",
+    "amostras": 2308546
+  },
+  "dalia": {
+    "titulo": "Dália em Aurélia",
+    "amostras": 1134605
+  },
+  "anselmo": {
+    "titulo": "Anselmo em Porto Coral",
+    "amostras": 1213103
+  },
+  "estela": {
+    "titulo": "Estela em Celéstia",
+    "amostras": 1046758
+  }
+}

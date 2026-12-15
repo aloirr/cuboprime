@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0d20">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Cubo Prime · Jornada Heroica | Baixar ou jogar</title>
+  <meta name="description" content="Jogue Cubo Prime no navegador ou baixe o APK para Android. Um RPG cooperativo em português para até três jogadores, com 30 fases e sete finais.">
+  <meta property="og:title" content="Cubo Prime · Jornada Heroica">
+  <meta property="og:description" content="Enfrentem o Imperador Umbra juntos. Baixe para Android ou jogue no navegador.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="{{CAPA}}">
+  <meta property="og:image:alt" content="Um herói de capa vermelha observa o castelo ao pôr do sol.">
+  <link rel="icon" href="arte/prisma.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="arte/cubo-180.png">
+  <link rel="preload" href="arte/exo-slant.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script defer src="pagina.js"></script>
+</head>
+<body>
+  <main>
+    <section class="abertura" aria-labelledby="titulo">
+      <img class="mundo" src="arte/abertura.webp" alt="" width="1672" height="941" fetchpriority="high">
+      <header class="largura">
+        <div class="selo">
+          <img src="arte/prisma.svg" width="42" height="42" alt="">
+          <span>Jornada Heroica</span>
+        </div>
+        <nav aria-label="Acesso rápido">
+          <a href="#instalar">Como instalar</a>
+          <button id="compartilhar" type="button" aria-label="Compartilhar página" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+          </button>
+        </nav>
+      </header>
+      <div class="largura convite">
+        <div class="apresentacao">
+          <h1 id="titulo">Cubo <span>Prime</span></h1>
+          <p class="dados">1 a 3 jogadores <i></i> 30 fases <i></i> 7 finais</p>
+          <p class="historia">Umbra partiu o Cubo e roubou o amanhecer. Reúna o trio e traga a luz de volta às ilhas.</p>
+          <div class="acoes">
+            <a class="acao" id="baixar" href="{{APK}}" aria-describedby="versao">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>
+              Baixar APK
+            </a>
+            <a class="acao" id="jogar" href="{{JOGAR}}">
+              <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z"/></svg>
+              Jogar no navegador
+            </a>
+          </div>
+          <p id="versao">Android {{ANDROID}}+ · Versão {{VERSAO}} · {{TAMANHO}}</p>
+          <p id="iphone" hidden>No iPhone ou iPad, jogue pelo Safari. O APK é para Android.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="largura conteudo">
+      <section aria-labelledby="fotos">
+        <h2 id="fotos">Cenas do jogo</h2>
+        <div class="galeria">
+          <a href="telas/aurelia.jpg">
+            <img src="telas/aurelia.jpg" alt="Os heróis entre as bancas da Feira de Aurélia" width="852" height="393" loading="lazy">
+            <span>Feira de Aurélia</span>
+          </a>
+          <a href="telas/fenix.jpg">
+            <img src="telas/fenix.jpg" alt="Os três heróis enfrentam a Fênix de Safira em Aurélia" width="844" height="390" loading="lazy">
+            <span>Fênix de Safira</span>
+          </a>
+          <a href="telas/umbra.jpg">
+            <img src="telas/umbra.jpg" alt="Os heróis de armadura na batalha final contra Umbra" width="844" height="390" loading="lazy">
+            <span>Umbra, o Eterno</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="ajuda" aria-labelledby="guia">
+        <h2 id="guia">Guia rápido</h2>
+        <div>
+          <details id="instalar">
+            <summary>Como instalar no Android?</summary>
+            <ol>
+              <li>Atualize o Chrome e o Android System WebView pela Play Store.</li>
+              <li>Toque em <a href="{{APK}}">Baixar APK</a>. Em <strong>Downloads</strong>, abra <strong>{{ARQUIVO}}</strong> e toque em <strong>Instalar</strong>.</li>
+              <li>Se o Android solicitar, permita a instalação por essa fonte. Retire a permissão depois e mantenha o Play Protect ativo.</li>
+            </ol>
+            <p>O arquivo vem do <a href="{{LANCAMENTO}}">GitHub do Cubo Prime</a>. Se quiser conferir o arquivo, compare o SHA-256.</p>
+            <code>{{SHA}}</code>
+          </details>
+          <details id="safari">
+            <summary>Como jogar no iPhone ou iPad?</summary>
+            <p>Abra o <a href="{{JOGAR}}">link do jogo</a> no Safari. Se estiver em outro app, mantenha o link pressionado, copie o endereço e cole na barra do Safari.</p>
+            <p>Para criar um atalho, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>. Use o mesmo atalho para retomar a partida.</p>
+          </details>
+          <details>
+            <summary>Como jogar em família?</summary>
+            <p><strong>Em aparelhos diferentes</strong>, uma pessoa toca em <strong>Criar sala</strong> e compartilha o código. As outras duas escolhem <strong>Entrar com código</strong>. Mantenham a conexão durante a partida.</p>
+            <p><strong>No mesmo aparelho</strong>, toque em <strong>Neste aparelho</strong> ou, se estiver sem internet, em <strong>Começar aventura</strong>. Escolha <strong>Revezar em três</strong> ou jogue sozinho <strong>Com dois aliados</strong>.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="largura">
+    <a href="{{REPO}}">Código no GitHub</a>
+    <a href="arte/exo-2.txt">Licença da fonte</a>
+  </footer>
+  <dialog id="foto" aria-labelledby="legenda">
+    <div class="barra">
+      <h2 id="legenda"></h2>
+      <button type="button" aria-label="Fechar imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+    <div id="quadro"></div>
+  </dialog>
+  <dialog id="link" aria-labelledby="rotulo">
+    <div class="barra">
+      <h2 id="rotulo">Compartilhar a página</h2>
+      <button type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+    <div class="copiar">
+      <input type="url" readonly aria-label="Endereço da página">
+      <button type="button">Copiar link</button>
+    </div>
+    <p role="status"></p>
+  </dialog>
+</body>
+</html>

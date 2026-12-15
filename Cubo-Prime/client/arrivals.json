@@ -1,0 +1,119 @@
+[
+ {
+  "host": "Dália",
+  "role": "Guardiã do sino",
+  "place": "Aurélia",
+  "district": "Feira do Sino",
+  "cues": [
+   {
+    "line": "Bem-vindos a Aurélia, cavaleiros! Eu sou Dália.",
+    "at": 2.68,
+    "end": 5.47
+   },
+   {
+    "line": "Nossa feira reúne colheitas e invenções das três ilhas.",
+    "at": 5.923,
+    "end": 9.307
+   },
+   {
+    "line": "A Fênix Solar roubou a luz dos jardins.",
+    "at": 9.76,
+    "end": 12.308
+   },
+   {
+    "line": "E Nix fechou a ponte. As mercadorias pararam de chegar!",
+    "at": 12.761,
+    "end": 16.035
+   },
+   {
+    "line": "Perguntem no lado oeste pelo produto, e no leste pela cor do toldo.",
+    "at": 16.488,
+    "end": 20.64
+   },
+   {
+    "line": "Juntem as pistas e mostrem a faísca na banca certa!",
+    "at": 21.093,
+    "end": 24.345
+   }
+  ],
+  "duration": 25.728
+ },
+ {
+  "host": "Anselmo",
+  "role": "Capitão do porto",
+  "place": "Porto Coral",
+  "district": "Praça das Fontes",
+  "cues": [
+   {
+    "line": "Cavaleiros, bem-vindos a Porto Coral! Sou o capitão Anselmo.",
+    "at": 2.68,
+    "end": 6.595
+   },
+   {
+    "line": "Os navegantes se encontram nesta praça para trocar mapas.",
+    "at": 7.048,
+    "end": 10.699
+   },
+   {
+    "line": "A Medusa de Cristal enfeitiçou nossas fontes.",
+    "at": 11.152,
+    "end": 14.297
+   },
+   {
+    "line": "E o Leviatã está virando os barcos no cais!",
+    "at": 14.75,
+    "end": 17.499
+   },
+   {
+    "line": "Três mensageiros escondidos na multidão guardam os selos da maré.",
+    "at": 17.952,
+    "end": 22.307
+   },
+   {
+    "line": "Olhem no caderno o símbolo e a cor do manto do primeiro.",
+    "at": 22.76,
+    "end": 26.125
+   }
+  ],
+  "duration": 27.508
+ },
+ {
+  "host": "Estela",
+  "role": "Maestrina",
+  "place": "Celéstia",
+  "district": "Festa das Lanternas",
+  "cues": [
+   {
+    "line": "Bem-vindos a Celéstia, cavaleiros! Eu sou Estela.",
+    "at": 2.68,
+    "end": 5.527
+   },
+   {
+    "line": "Aqui, a gente canta para acender as estrelas.",
+    "at": 5.98,
+    "end": 8.644
+   },
+   {
+    "line": "O Oráculo do Tempo parou nosso relógio.",
+    "at": 9.097,
+    "end": 11.456
+   },
+   {
+    "line": "Atlas apagou os faróis e trancou o portal do castelo.",
+    "at": 11.909,
+    "end": 14.838
+   },
+   {
+    "line": "Encontrem três músicos entre os convidados da festa.",
+    "at": 15.291,
+    "end": 18.443
+   },
+   {
+    "line": "Ouçam a nota de cada um. Depois, toquem a melodia no palco!",
+    "at": 18.896,
+    "end": 22.353
+   }
+  ],
+  "duration": 23.736
+ }
+]
