@@ -1,0 +1,179 @@
+Signature-Version: 1.0
+Created-By: 1.0 (Android)
+SHA-256-Digest-Manifest: jzvvAR8AuWn2ZFamnlXMWXmY4irVlfyl5tmt3Ja25vg=
+X-Android-APK-Signed: 2, 3
+
+Name: AndroidManifest.xml
+SHA-256-Digest: dgpgcm338CupCxcaQR3QL19A5qPDN96Z3YRv2tUsjmY=
+
+Name: assets/www/abertura.webp
+SHA-256-Digest: 55KqX+xSAYOsvSp2Dd/tWv3tET7FNnqHf74M1Q6L5AM=
+
+Name: assets/www/anfitrioes.webp
+SHA-256-Digest: FMAlY1CXlTvleA4d25tqN46ckoU6N9+smYiJtQ5ot8o=
+
+Name: assets/www/app.js
+SHA-256-Digest: mEzxqhTsc1Zqhd9xX333trBSpazIg5NiU4CzmoEvYBs=
+
+Name: assets/www/arena.webp
+SHA-256-Digest: DjqLAip+WzReOr8+R0cnWeLkkP5I+4I9qYfINaNOCew=
+
+Name: assets/www/aurora.webp
+SHA-256-Digest: uFFPBmuyjfz5rHQBW/yl/snNtz3P0ZMCLmoqQDrnuPU=
+
+Name: assets/www/avatares.webp
+SHA-256-Digest: LwRaIoGPPAXiPp96EfOyjLNixie0wCfcDzQFgg3Nlis=
+
+Name: assets/www/compatibilidade.js
+SHA-256-Digest: etMWh0EsvKEW2u+HKyTjfDLCsOoTsrftJ9n2a+uBmkE=
+
+Name: assets/www/conjuntos.webp
+SHA-256-Digest: Ujmw7tnxF5wSzZ07up0T51Wt/2WtFzb1s0IrjQD+wmA=
+
+Name: assets/www/desfechos.webp
+SHA-256-Digest: Z3A48RXmfgvcnVcQW1QmZf6fknhEnsfBoaFm+xiXrdc=
+
+Name: assets/www/destinos.webp
+SHA-256-Digest: nC6GBRRSjIBLGV2yQZ57gimxe3i6gUWH80LL6lkdPlE=
+
+Name: assets/www/elenco.webp
+SHA-256-Digest: hBMlE288cgVYsTLYzbnsbDT1LwzKYG4W3nlwBlCXSeM=
+
+Name: assets/www/escolhas.webp
+SHA-256-Digest: +8NGqpa4gZeCJJ6w38sWZHbffIfMwmIAC4/XlKLRAIg=
+
+Name: assets/www/exo-2.woff2
+SHA-256-Digest: iFGdFGsywMJSE4QV/H9/Xz6tGGpUx3bZMWno/Fg3+Jo=
+
+Name: assets/www/exo-slant.woff2
+SHA-256-Digest: lL6bWAhYpUWRwLs3u2Nba73HYJ1tCf4ixmvNAr66GYY=
+
+Name: assets/www/feira.webp
+SHA-256-Digest: nWqtEr/OOqjifKUrYzf3Y7RqH1FwjdOP7YRABejwDI0=
+
+Name: assets/www/fenix.webp
+SHA-256-Digest: r1ZbWI/oi9uFYc5Kb0RwAGnYhpAbxWH5gNl6wYUKGf8=
+
+Name: assets/www/feras.webp
+SHA-256-Digest: o4xxOtgvKK++gTqjqnierzRFVku869kqfM92vwITrMg=
+
+Name: assets/www/guardioes.webp
+SHA-256-Digest: Pfs64+oo8P+jt5m4QsY3IsUHR7KbtUzdMvcP0kMon4c=
+
+Name: assets/www/herois.webp
+SHA-256-Digest: qaG1aL4RPApMKlruYfoLqmqnxfHTwXoa902dfgI8I7Q=
+
+Name: assets/www/index.html
+SHA-256-Digest: Gafub4RAi2exCvMNAAEAzWh6X/epmQdXUG2LtPvyBic=
+
+Name: assets/www/jardins.mp4
+SHA-256-Digest: DkwPdSmzmf+DMY1EH0k6SYBFv7QrPr25lENwTcOrMYE=
+
+Name: assets/www/licencas.txt
+SHA-256-Digest: Lv9RDF44dShch8xd5+1Mk6+X9fL3wJXmqJXajwbhNXM=
+
+Name: assets/www/moradores.webp
+SHA-256-Digest: 4OuldzQSqtewY4htTNHnw9dpwMRnSQL8ZnXM+FAJoeU=
+
+Name: assets/www/musica/alvorada.mp3
+SHA-256-Digest: a/a74NmfhBkSFGx67a3HxgFlP0Z3RtcMdr4b1QHiqyo=
+
+Name: assets/www/musica/amanha.mp3
+SHA-256-Digest: dXB5DXjCjlTYoyIJn5kMkOARw1DXPlHN56GvlwRARAc=
+
+Name: assets/www/musica/anselmo.mp3
+SHA-256-Digest: fIheUfSCCO1xOLopfVyFka7fb0K0CiB/IA59jhRvLc0=
+
+Name: assets/www/musica/aurelia.mp3
+SHA-256-Digest: 6vjFGXZBrgUwRUTzOJaSX7iRa1AAUhYZMNqhDS0sIrs=
+
+Name: assets/www/musica/batalha.mp3
+SHA-256-Digest: rsY6ininc7J+VkPQn98VV6h1gXZP5zE/zh6nCKQPRGM=
+
+Name: assets/www/musica/castelo.mp3
+SHA-256-Digest: rYlujlaMjR+st1RRZ1HCSYllvgmTxtLOIeNxXgQOP2g=
+
+Name: assets/www/musica/celestia.mp3
+SHA-256-Digest: mUcAqKcmz2XIZ+yZ4bQ5YEqxFhBzxB7Qbm8zeyodfak=
+
+Name: assets/www/musica/conves.mp3
+SHA-256-Digest: vEJJ926/hwAizEOd5VyqJzSDygOOxFcE/B7gfMxluwM=
+
+Name: assets/www/musica/coral.mp3
+SHA-256-Digest: jGRCl+ToNByI8YcBp1bTSPcMA7+nmU6w28od1hvYDk0=
+
+Name: assets/www/musica/dalia.mp3
+SHA-256-Digest: h9iktRoaHCRnppvBIZg2768YOxuI/cmwHaMvTZ+/PWo=
+
+Name: assets/www/musica/estela.mp3
+SHA-256-Digest: ZB/wHCIq6nTMzBI6I3e+8EXOnKtI0ntWX5RCs+BCezE=
+
+Name: assets/www/musica/lenda.mp3
+SHA-256-Digest: SzGBK6kT3+bOW9Zh/KYcyEjsgpKQLpgLFqXauopD0/Q=
+
+Name: assets/www/musica/queda.mp3
+SHA-256-Digest: 7ym/3SYmVh0njgxy6t1cK/BQb+nyOyeWSRsgSzD8ogw=
+
+Name: assets/www/musica/sinos.mp3
+SHA-256-Digest: XiMvC4fUvxwOFBao/aoQELGVoEEBxnTX1N3969MlaD8=
+
+Name: assets/www/musica/triunfo.mp3
+SHA-256-Digest: E/qAsQfM9WqgvyjmJyK9jdtX26Qi8/Bm5LfW/6DpkZ8=
+
+Name: assets/www/musica/umbra.mp3
+SHA-256-Digest: RLPW0m3Qp75kOWj8ZJsMmLFZxNo2bh65ljo1jCmJMp0=
+
+Name: assets/www/nunito-sans.woff2
+SHA-256-Digest: 58LkHHT0DJZ/NQYSjdHe/gpCuWE5HFNJB1vee6lmSHI=
+
+Name: assets/www/prisma.svg
+SHA-256-Digest: HdGs1OXcMU2jX9qqtz5hjASwbIiqxy5xtCm+3I2ebfk=
+
+Name: assets/www/reencontro.webp
+SHA-256-Digest: G7Ro92BlhM9vaw7bFxlZP27T2o2wA6xEI1z9u1mH7Hk=
+
+Name: assets/www/reinos.webp
+SHA-256-Digest: YcHrURZZKxnZ12UvgAQT8MCKUvx15QfTDBzmiLwoSTc=
+
+Name: assets/www/styles.css
+SHA-256-Digest: rgVaygpbfNZYzPmbJXxAmgt0xdHu/eMLpR1QUbuP52Q=
+
+Name: assets/www/tempestade.webp
+SHA-256-Digest: qllPDkobfbwnK4BfcRV/O0d1EpyVW5mXMwdFI+3AvNE=
+
+Name: assets/www/thathyany.webp
+SHA-256-Digest: mx5SlPQPQX244g+s6odQc79lvl55nQWIV6GSmbBJ2IQ=
+
+Name: assets/www/vitoria.mp4
+SHA-256-Digest: 3XtT+8pwjCgOdohM38z/bhqkTw3gTu188ojD641wwdU=
+
+Name: classes.dex
+SHA-256-Digest: Bo7vsG+rJic+f1ClfAD1+BgYSdS/5Xz7Z1IZhS1ZGow=
+
+Name: res/drawable-nodpi-v4/cubo.png
+SHA-256-Digest: +JEFRtU12lVHWSfDqxFo2N6HsrgOwrR+4UVsvPkpqWI=
+
+Name: res/drawable/chamada.xml
+SHA-256-Digest: idsICsb3T7GscC6gxaOasxEJQgI3MCHlAT5XqWGEcXo=
+
+Name: res/drawable/contorno.xml
+SHA-256-Digest: sEvKcC+kngTTW/UPwLnMziZRe9Tstaz5jd4o8yDUIFQ=
+
+Name: res/drawable/emblema.xml
+SHA-256-Digest: KUvFknIKy+bSzkYaekmsujU3Q4lZ8bLL5I9YMrCMd10=
+
+Name: res/layout/carregando.xml
+SHA-256-Digest: ZC0iW2D6q54/5hbCh0cTCclxUgyYYJYu1iEVZ8hqKWA=
+
+Name: res/layout/retomar.xml
+SHA-256-Digest: Fj3apBKyxR/2nkE8qKDKtshkGLZaSdGG8heFuPEz2EU=
+
+Name: res/mipmap-anydpi-v26/launcher.xml
+SHA-256-Digest: TBpTxnDjroBF4GPptuNS0K6rAo6M0JXxX5+Nz8svWY4=
+
+Name: res/mipmap-anydpi-v33/launcher.xml
+SHA-256-Digest: aSdrpijHLQtOqmxwpUVMi4zW19jUdqNTWGMKnVco7K0=
+
+Name: resources.arsc
+SHA-256-Digest: Mf2Y54vL1gCCr+c69n/ABD1HwypfdGtfPSqH6DFOg18=
+

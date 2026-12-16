@@ -25,5 +25,5 @@ cp distribuicao/Cubo-Prime-1.0.4.apk.json "$out/publico/android/"
 cp servidor/{servidor,importar}.mjs "$out/servidor/"
 node --check "$out/servidor/servidor.mjs"
 mkdir -p servidor/dist
-tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf servidor/dist/cuboprime-vm.tar.gz -C "$out" .
+tar --sort=name --mode='u=rwX,go=' --mtime=@0 --owner=0 --group=0 --numeric-owner -czf servidor/dist/cuboprime-vm.tar.gz -C "$out" .
 (cd servidor/dist && sha256sum cuboprime-vm.tar.gz > cuboprime-vm.tar.gz.sha256)
