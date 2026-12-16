@@ -14,7 +14,7 @@ O Imperador Umbra partiu o Cubo que traz o amanhecer. Em 30 fases, o trio resolv
 
 ## Candidata 1.0.4
 
-O [pacote independente para a VM](servidor/README.md) reúne página, jogo, API de salas e APK com [soma de integridade](distribuicao/Cubo-Prime-1.0.4.apk.sha256). A publicação depende da migração das salas e do fluxo aprovado da VM. O áudio foi testado com três clientes locais e fontes sintéticas. A interface foi exercitada no Chromium. A atualização dos dados no WebView ainda precisa de validação em aparelho físico.
+O [pacote independente para a VM](servidor/README.md) reúne página, jogo, API de salas e APK com [soma de integridade](distribuicao/Cubo-Prime-1.0.4.apk.sha256). O [pacote da pré-versão](https://github.com/aloirr/cuboprime/releases/tag/v1.0.4) já está no GitHub. A ativação do jogo no novo servidor depende da [migração das salas](TAREFAS.md#cp-002). O áudio foi testado com três clientes locais e fontes sintéticas. A interface foi exercitada no Chromium. A atualização dos dados no WebView ainda precisa de validação em aparelho físico.
 
 ## Executar localmente
 

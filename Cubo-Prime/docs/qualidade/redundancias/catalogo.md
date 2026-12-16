@@ -84,3 +84,5 @@ Consulte a [revisão de Jardins do céu e da circulação](2026-12-15-jardins.md
 [Conversa por voz](2026-12-16-voz.md)
 
 [Acesso ao Cubo Prime](2026-12-16-servidor.md)
+
+[RD-0068 · Retomada da migração e distribuição](2026-12-16-retomada.md)
