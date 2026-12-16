@@ -1,0 +1,38 @@
+name: Anexar pacote da VM 1.0.4
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: anexar-apk-484193267
+  cancel-in-progress: false
+jobs:
+  entrega:
+    if: >-
+      github.repository == 'aloirr/cuboprime' && github.ref == 'refs/heads/main' &&
+      github.actor == 'aloirr' && github.triggering_actor == 'aloirr' && github.run_attempt == '1'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Reproduzir a entrega e conferir a assinatura oficial
+        run: |
+          if [[ ! -e "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/aapt2" ]]; then
+            sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          (cd Cubo-Prime && npm ci --no-fund --no-audit)
+          bash distribuicao/1.0.4/reproduzir.sh
+          node distribuicao/1.0.4/testar.mjs
+      - name: Enviar ao rascunho autorizado e conferir o SHA-256 do GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node distribuicao/1.0.4/anexar-vm.mjs

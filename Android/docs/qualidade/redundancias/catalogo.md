@@ -21,3 +21,9 @@ A numeração continua o catálogo do jogo na revisão `8e68a100`, encerrado em 
 | RD-0057 | Galeria e orientação, A e C | As três capturas anteriores mostravam dez fases. O guia abria as instruções do Android no iOS e o link de ajuda solicitava outro toque para baixar. | Médio. Versão e instruções divergentes. | Usar a versão do APK e uma ação por tarefa. | Interface. Galeria das fases 1 e 30 do cliente atual. Guia do Safari no iOS, download direto no guia do Android e opção de início offline conferidos. |
 
 [Revisão da distribuição](2026-12-15-distribuicao.md)
+
+## Entrega 1.0.4 para a VM
+
+| Registro | Local e tipo | Evidência | Impacto e prioridade | Proposta | Responsável e resultado |
+| --- | --- | --- | --- | --- | --- |
+| RD-0058 | Distribuição, D e E | A entrega repete no APK e no arquivo da VM os recursos já presentes nas fontes. | Alto. Versionar os dois binários duplicaria quase 138 MB. | Reproduzir a entrega com as assinaturas públicas, reutilizar a montagem do jogo e conferir os hashes. | Cubo Prime. A comparação byte a byte confirmou o APK e o pacote originais em checkout limpo. |
