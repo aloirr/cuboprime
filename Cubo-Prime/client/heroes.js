@@ -1,3 +1,4 @@
+import {hairstyle} from './hair.js'
 import {magic} from '../src/magic.js'
 import {cape,costume} from './costume.js'
 import {T,group,egg,box,tube,beam,gem,king,disk,ring,taper,equip,charm,lathe,shadow,lightmap,pi,tau,S,C,gilt,lightGold,night,chrome,ink,batch,sides} from './shape.js'
@@ -6,8 +7,8 @@ export const bright=['#64eeff','#6fffad','#ffce54']
 const base=['#132764','#065341','#9e1624']
 const hair='#21192c'
 function face(p,id,gear){
- const normal=group(),weary=group(),flinch=group()
- const dad=id===1,kid=id===2,teen=id===0,skin=kid?'#c97741':dad?'#df925c':'#db8d56'
+ const normal=group(),weary=group(),flinch=group(),furious=group()
+ const dad=id===1,kid=id===2,teen=id===0,skin=kid?'#ffcfb2':dad?'#f4bd99':'#fac6a4'
  egg(p,0,0,0,.489,.526,.461,skin)
  egg(p,0,-.154,.094,.43,.383,.392,skin)
  if(dad){egg(p,0,-.263,.049,.469,.318,.437,hair);egg(p,0,-.209,.29,.373,.225,.216,skin)}
@@ -26,6 +27,13 @@ function face(p,id,gear){
   egg(eye,.034,-.054,.071,.012,.013,.008,'#ffffff',true)
   taper(eye,[-.117,h*.66,.052],[0,h*1.61,.04],[.117,h*.64,.048],.015,.012,ink)
   taper(eye,[-.122,h+.055,.017],[0,h+.107,.025],[.122,h+.05,.016],dad?.029:.018,.02,ink).rotation.z=f*.18
+  const glare=group(furious,x,y,.437)
+  glare.rotation.y=f*.32
+  egg(glare,0,0,0,.119,h*.69,.047,'#fff4e6').rotation.z=f*.29
+  egg(glare,-f*.02,-.007,.041,.064,.066,.025,'#802213')
+  egg(glare,-f*.024,-.004,.058,.044,.055,.016,ink)
+  egg(glare,-f*.038,.013,.075,.017,.019,.009,'#fffbe2',true)
+  taper(glare,[-f*.139,.019,.06],[-f*.015,.041,.089],[f*.147,.159,.032],dad?.045:.035,.018,ink)
   const tired=group(weary,x,y,.438),shut=group(flinch,x,y,.438)
   tired.rotation.y=shut.rotation.y=f*.32
   // Upper lids drop as the hero runs out of energy. The glasses stay in place.
@@ -57,26 +65,10 @@ function face(p,id,gear){
  egg(weary,0,mouth-.039,.51,.04,.012,.007,'#e4877b')
  egg(flinch,0,mouth-.024,.5,.129,.05,.017,'#52202f')
  egg(flinch,0,mouth-.017,.513,.11,.022,.008,'#fff6df')
- egg(p,0,.151,-.078,.525,.515,.489,hair)
- egg(p,0,-.005,-.186,.49,.433,.367,hair)
- for(let j=0;j<13;j++){
-   const a=j*tau/13,s=S(a),c=C(a)
-   const back=c<0
-   const len=dad?.027:kid?.141:.183
-   const z=c*.433-.04,y=back?-.204:.21
-   const b=back?-.21:.24+.065*S(j*3)
-   const vec=[s*(.48+len*.74)-.073,y-(back?.088:.14)-len*(.5+.5*C(j*4)),z*1.07]
-   taper(p,[s*.29,.389,c*.286],[s*.528+.1,b,z*1.27],vec,dad?.12:.161,.004,j%3===0?'#312136':hair,false,5)
- }
- for(let j=0;j<9;j++){
-   const a=j*tau/9
-   taper(p,[0,.51,-.06],[.29*S(a),.682+.07*C(j),.32*C(a)],[.50*S(a)+.078,dad?.41:.456+.182*S(j*5),.487*C(a)],.119,.004,j%2?'#2d1d30':hair)
- }
- if(!dad){
-  taper(p,[-.32,.4,.232],[.068,.507,.565],[.12,.129,.503],.136,.005,'#261b2d')
-  taper(p,[.268,.486,.241],[.36,.336,.521],[.28,.115,.453],.112,.006,hair)
-  taper(p,[-.104,.576,.054],[-.107,.858,0],[.278,.745,.064],.083,.005,'#291c31')
- }
+ egg(furious,0,mouth-.019,.494,.145,.078,.021,'#501a2b')
+ egg(furious,0,mouth+.002,.512,.119,.035,.008,'#fff8e9')
+ egg(furious,0,mouth-.066,.512,.07,.018,.005,'#e16a59')
+ hairstyle(p,id,skin)
  if(gear){
    ring(p,0,.197,0,.527,.024,gilt,26,false)
    charm(p,0,.236,.534,.085,bright[id])
@@ -85,23 +77,15 @@ function face(p,id,gear){
     gem(p,f*.487,.252,.193,.074,.135,.05,lightGold,false).rotation.z=-f*.67
    }
  }
- for(let j=0;j<(dad?10:16);j++){
-   const a=j*tau/(dad?10:16),c=C(a),b=S(a),z=c*.471-.08
-   const back=c<-.125
-   if(!back)continue
-   const start=[b*.225,.517,c*.275-.078],cen=[b*.56+.13,.34+.164*C(j),z*1.24]
-   const end=[b*.548-.012+.072*S(j),dad?-.147+.063*S(j*2.3):-.21+.174*S(j*2.65),z*(dad?.861:1.021)]
-   taper(p,start,cen,end,dad?.065:.087,.004,j%3?'#231522':'#432339',false,7)
-   if(!dad&&j%3===1)taper(p,[start[0],start[1]+.026,start[2]-.05],[cen[0]-.013,cen[1]+.045,cen[2]-.11],[end[0],end[1]+.119,end[2]-.086],.015,.001,j%2?'#432533':'#563234')
- }
  batch(p)
- for(const face of [normal,weary,flinch]){
+ for(const face of [normal,weary,flinch,furious]){
    batch(face);p.add(face);face.visible=face===normal
  }
- return (down,hit)=>{
+ return (down,hit,angry)=>{
    flinch.visible=hit
    weary.visible=down&&!hit
-   normal.visible=!flinch.visible&&!weary.visible
+   furious.visible=angry&&!hit&&!down
+   normal.visible=!hit&&!down&&!angry
  }
 }
 // Track the live hand and weapon transforms. The cast blooms at the hand before it leaves the hero.
@@ -269,7 +253,7 @@ export function makeHero(root,id,gear=false){
    const swing=S(step),wave=S(t*2.5+id),p=Math.sin(cast*pi)
    body.position.y=.031*wave+.058*Math.abs(swing)*run+.071*p
    const breath=S(t*4.93+id*1.7),slouch=Math.max(knee,fold)
-   expression(knee>.29,hurt>.16||fold>.78)
+   expression(knee>.29,hurt>.16||fold>.78,!!shot)
    const jolt=hurt*hurt
    for(const light of impactMaterials)light.setRGB(.27*jolt,.014*jolt,.008*jolt)
    const lean=.095*run-(adult?.194:kid?.375:.288)*hurt+.112*p+(.267+.059*breath)*knee+.358*fold*(1-.5*knee)

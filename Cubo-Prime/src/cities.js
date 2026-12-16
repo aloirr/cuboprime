@@ -55,11 +55,31 @@ export function limitPoint(s,p){
  const [x0,x1,z0,z1]=town(s)?cityBounds:[-6.2,6.2,s.phase==='fight'?-3.3:-6,s.phase==='fight'?7:10]
  return [Math.max(x0,Math.min(x1,p[0])),Math.max(z0,Math.min(z1,p[1]))]
 }
+// Ground footprints leave a ring within reach for talking to each character.
+export function residentsAt(s){
+ const people=designFor(s).spots.filter(p=>['shop','visitor','band'].includes(p.kind)).map(p=>p.pos)
+ if(!s.quest?.done)people.push([-3.6,16.4])
+ return people
+}
+export const personalSpace=1.52
+export function besideLeader(s,pos,side){
+ const people=residentsAt(s),city=town(s)
+ // Close ranks on narrow streets and fall in behind the leader at stalls.
+ for(const [dx,dz] of [[2,.66],[1.8,1.5],[1.55,2.2],[1,2.8],[1.65,-1],[.8,-2],[.35,1.6]]){
+   const [x,z]=limitPoint(s,[pos[0]+side*dx,pos[1]+dz])
+   if(!blocked(city,x,z)&&people.every(([u,v])=>Math.hypot(x-u,z-v)>=personalSpace))return [x,z]
+ }
+ return pos
+}
 export function walkStep(s,from,dx,dz){
  const city=town(s),p=limitPoint(s,[from[0]+dx,from[1]+dz])
  if(city){
-  if(blocked(city,p[0],from[1]))p[0]=from[0]
-  if(blocked(city,p[0],p[1]))p[1]=from[1]
+  const people=residentsAt(s)
+  // Old saves can start inside a footprint. Allow motion out of it.
+  const busy=(x,z)=>blocked(city,x,z)||people.some(([u,v])=>
+    Math.hypot(x-u,z-v)<Math.min(personalSpace,Math.hypot(from[0]-u,from[1]-v)))
+  if(busy(p[0],from[1]))p[0]=from[0]
+  if(busy(p[0],p[1]))p[1]=from[1]
  }
  return p
 }
@@ -116,6 +136,8 @@ export function designFor(s){
 export function newQuest(done=false){
  return {seen:[],found:[],failed:[],basket:[],done}
 }
+const basketWith=(s,d,k)=>s.quest.basket.filter(i=>d.spots[i].item!==d.spots[k].item).concat(k)
+export const shopLabel=p=>goods[p.item]+' · '+p.price
 export const basketCost=(s,b=s.quest.basket)=>b.reduce((v,i)=>v+designFor(s).spots[i].price,0)
 export function hints(s){
  const q=s.quest,d=designFor(s),goal=d.spots[d.target]
@@ -134,7 +156,7 @@ export function objective(s){
    const h=hints(s),count=h.filter(Boolean).length
    return count===2?firstCap(goods[d.spots[d.target].item])+' · '+h[1].toLowerCase():count===1?(h[0]?'Ouça o lado leste':'Ouça o lado oeste'):'Ouça os feirantes'
   }
-  case 2:return 'Cesta '+q.basket.length+'/3 · '+basketCost(s)+'/'+d.budget+' moedas'
+  case 2:return 'Cesta '+q.basket.length+'/3 · Saldo '+(d.budget-basketCost(s))
   case 3:return firstCap(picture(d.spots[d.wanted[n]]))
   case 4:return 'Fontes · '+(d.reverse?'esfriar':'aquecer')+' '+n+'/3'
   case 5:return n<3?'Músicos '+n+'/3':'Toque no palco'
@@ -150,9 +172,9 @@ export function journal(s){
    const [a,b]=hints(s)
    return ['O rastro da faísca',a&&b?'Mostre a faísca a quem combina com as duas pistas.':'Converse nos dois lados da feira. Só alguns viram de onde veio a faísca.',a||'Oeste · Qual produto?',b||'Leste · Qual toldo?']
   }
-  case 2:return ['A cesta da ponte','Reserve um de cada por até '+d.budget+' moedas. Compare os preços das bancas. As moedas da cesta são da feira.',...d.list.map(item=>{
+  case 2:return ['A cesta da ponte','Compare os preços no mapa e reserve os três produtos. Saldo da feira · '+(d.budget-basketCost(s))+' de '+d.budget+' moedas',...d.list.map(item=>{
     const got=q.basket.map(k=>d.spots[k]).find(v=>v.item===item)
-    return firstCap(goods[item])+(got?' · '+got.name+' · '+got.price:' · falta')
+    return (got?'✓ ':'○ ')+firstCap(goods[item])+(got?' · '+got.name+' · '+got.price:'')
   })]
   case 3:return ['Mensageiros do porto','Encontre os três na multidão. Cada um revela como reconhecer o próximo.','Selo '+(n+1)+'/3 · '+picture(d.spots[d.wanted[n]])]
   case 4:return ['O ciclo da água',d.reverse?'Ative as fontes na ordem do resfriamento. Comece pelo estado gasoso.':'Ative as fontes na ordem do aquecimento. Comece pelo estado sólido.','Ligadas · '+(q.found.map(i=>water[i]).join(' → ')||'nenhuma')]
@@ -183,8 +205,12 @@ export function dialogue(s,k){
   }
   case 2:{
     const wants=d.list.includes(a.item),have=q.basket.includes(k),other=q.basket.some(i=>d.spots[i].item===a.item)
-    return [firstCap(goods[a.item])+' por '+a.price+' moedas. '+(have?'Já reservei para vocês.':wants?'Quer levar?':'Não está na sua lista.'),
-        wants&&!have?(other?'Trocar a reserva':'Reservar'):'',d.list.map(i=>goods[i]).join(' · ')]
+    if(!wants)return ['Esse produto não está na lista. Veja as bancas no mapa.']
+    if(have)return ['Já está na cesta. Para trocar, visite a outra banca de '+goods[a.item]+'.']
+    const price=a.price+' moedas',total=basketCost(s,basketWith(s,d,k))
+    if(total>d.budget)return ['Custa '+price+'. Compare os preços no mapa e troque uma reserva por outra mais barata.']
+    const old=q.basket.find(i=>d.spots[i].item===a.item)
+    return [other?'Trocar a reserva de '+d.spots[old].price+' por '+price+'?':'Custa '+price+'. Coloco na cesta?',other?'Trocar reserva':'Reservar']
   }
   case 3:return [k===d.wanted[n]?'Achei vocês! Leve o selo.':q.found.includes(k)?'Procure '+picture(d.spots[d.wanted[n]])+'.':
      'O mensageiro usa '+picture(d.spots[d.wanted[n]])+'.',k===d.wanted[n]?'Receber selo':'']
@@ -214,7 +240,7 @@ export function investigate(s,k,choice){
    q.done=true;return
   case 2:{
     if(!d.list.includes(p.item))return 'Esse produto não está na lista.'
-    const items=q.basket.filter(i=>d.spots[i].item!==p.item).concat(k)
+    const items=basketWith(s,d,k)
     if(basketCost(s,items)>d.budget)return 'Faltam moedas. Troque uma reserva por outra mais barata.'
     q.basket=items
     q.done=items.length===3;return

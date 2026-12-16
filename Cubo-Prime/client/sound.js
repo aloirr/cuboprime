@@ -46,7 +46,7 @@ export function scene(s,previous,wait=0,enter=false){
  setMusic(id,wait,enter,accent)
 }
 function setMusic(v,delay=0,enter=false,accent=null){
- if(v===setting&&!accent)return
+ if(v===setting&&!accent&&!enter)return
  setting=v;intensity=0
  if(silent||cinematic||document.hidden){music?.fade();return}
  music?.begin(v,delay,accent)
@@ -66,6 +66,20 @@ export function toggle(){
  silent=!silent;box.set('silent',silent);enable()
  if(master)master.gain.setTargetAtTime(silent?0:.69,ctx.currentTime,.012)
  if(!silent)play('ok')
+}
+export function discovery(side){
+ if(cinematic||silent||document.hidden)return
+ if(side){
+   const root=side===1?72:79
+   tone(root,.42,.094,0,'triangle',-7)
+   tone(root+7,.55,.07,.09)
+   tone(root+12,.8,.058,.17)
+ }else{
+   play('gate')
+   tone(57,.31,.079,0,'triangle',12)
+   tone(54,.77,.21,.32,'sine',-21)
+   tone(88,.91,.052,.34)
+ }
 }
 export function play(id){
  if(cinematic||silent||document.hidden)return
@@ -133,6 +147,19 @@ export function impact(i,k){
 export function rebirth(){
  if(silent||cinematic||document.hidden||!ctx)return
  music?.emphasis()
+ // A raspy call with two vocal registers and a falling tail.
+ const voice=ctx.createBufferSource(),rate=ctx.sampleRate,length=1.84
+ const buffer=ctx.createBuffer(1,Math.ceil(length*rate),rate),data=buffer.getChannelData(0)
+ let phase=0,air=0,low=0
+ for(let i=0;i<data.length;i++){
+   const t=i/rate,u=t/length
+   phase+=2*Math.PI*(92+164*Math.sin(Math.PI*u**.65)+8*Math.sin(49*t)+5*Math.sin(83*t))/rate
+   air+=.34*(Math.random()*2-1-air)
+   const voice=Math.sin(phase)+.65*Math.sin(phase*1.51)+.53*Math.sin(phase*2)+.35*Math.sin(phase*3.02)
+   low+=.4*(Math.tanh(voice+.94*air)-low)
+   data[i]=.41*low*(.8+.2*Math.sin(176*t))*Math.min(1,t*12,(1-u)*2.8)
+ }
+ voice.buffer=buffer;voice.connect(master);voice.start()
  tone(49,.781,.331,0,'sine',-24)
  sweep(ctx,master,0,1.21,3871,64,.26,.02)
  sweep(ctx,master,.052,.686,576,124,.27,.041)

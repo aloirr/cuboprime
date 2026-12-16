@@ -8,7 +8,7 @@ export const versao = manifesto.match(/android:versionName="(\d+\.\d+\.\d+)"/)[1
 export const tag = 'v' + versao
 export const arquivo = `Cubo-Prime-${versao}.apk`
 export const repositorio = 'aloirr/cuboprime'
-export const site = 'https://baixar-cuboprime.sweetpesto.chatgpt.site'
+export const site = 'https://cuboprime.macuxifdv.com.br'
 export const caminho = 'android/' + arquivo
 export const soma = ler(arquivo + '.sha256')
 export const [sha, nome] = soma.trim().split(/\s+/)

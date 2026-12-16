@@ -1,6 +1,9 @@
 package br.com.cuboprime.jornada;
 
 import android.app.Activity;
+import android.webkit.PermissionRequest;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -16,6 +19,7 @@ import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,6 +27,39 @@ import android.widget.Toast;
 public final class JornadaActivity extends Activity {
     private FrameLayout root;
     private WebView game;
+    private static final int MIC_REQUEST = 431;
+    private PermissionRequest pendingMic;
+    private boolean micPrompt;
+
+    private boolean trustedAudio(PermissionRequest request) {
+        Uri origin = request.getOrigin();
+        String[] resources = request.getResources();
+        return game != null && !isFinishing() && !isDestroyed()
+            && origin != null && Assets.isGame(origin.getScheme(), origin.getEncodedAuthority())
+            && resources.length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]);
+    }
+
+    private void grantAudio(PermissionRequest request) {
+        if (trustedAudio(request) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+            request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else request.deny();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (code != MIC_REQUEST) return;
+        micPrompt = false;
+        PermissionRequest request = pendingMic;
+        pendingMic = null;
+        if (request != null) grantAudio(request);
+    }
+
+    private void stopPendingMic() {
+        PermissionRequest request = pendingMic;
+        pendingMic = null;
+        if (request != null) request.deny();
+    }
+
     private boolean backPending;
     private SharedPreferences startup;
     private View cover;
@@ -111,21 +148,75 @@ public final class JornadaActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setSafeBrowsingEnabled(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(game, false);
-        game.setWebChromeClient(new WebChromeClient());
+        game.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                if (micPrompt || !trustedAudio(request)) { request.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    grantAudio(request);
+                    return;
+                }
+                pendingMic = request;
+                micPrompt = true;
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_REQUEST);
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingMic == request) pendingMic = null;
+            }
+        });
         WebView current = game;
         root.addView(current, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         cover = getLayoutInflater().inflate(R.layout.carregando, root, false);
         root.addView(cover);
-        current.setWebViewClient(new GameClient(getAssets(),
+        GameClient client = new GameClient(getAssets(),
             () -> {
                 if (current == game && cover != null) {
                     removeCover();
                     clearAttempt();
                 }
             },
-            () -> { if (current == game) fallback(R.string.error); }));
+            () -> { if (current == game) fallback(R.string.error); });
         root.postDelayed(help, LaunchGuard.HELP_AFTER);
-        current.loadUrl(Assets.START);
+        if (startup.getBoolean("dominio_proprio", false)) {
+            current.setWebViewClient(client);
+            current.loadUrl(Assets.START);
+        } else {
+            migrateStorage(current, client);
+        }
+    }
+
+    // Só páginas vazias geradas no aparelho. O domínio antigo é um identificador de
+    // armazenamento do WebView. Nenhuma navegação externa ou gravação de credenciais.
+    private void migrateStorage(WebView view, GameClient client) {
+        final String legacy = "https://cubo-prime.sweetpesto.chatgpt.site/";
+        final String blank = "<!doctype html><title>Cubo Prime</title>";
+        view.getSettings().setBlockNetworkLoads(true);
+        view.setWebViewClient(new WebViewClient() {
+            int stage;
+            String payload;
+            @Override public void onPageFinished(WebView web, String url) {
+                if (web != game) return;
+                if (stage == 0 && legacy.equals(url)) {
+                    stage = 1;
+                    web.evaluateJavascript("(()=>{const a={};for(const k of ['local','online','thathyany','classic','lite','ultra','padFixed','padSize','zoom','silent']){const v=localStorage.getItem('cp_'+k);if(v!==null)a[k]=v}return JSON.stringify(a)})()", result -> {
+                        if (web != game) return;
+                        payload = result;
+                        stage = 2;
+                        web.loadDataWithBaseURL(Assets.START, blank, "text/html", "UTF-8", null);
+                    });
+                } else if (stage == 2 && Assets.START.equals(url)) {
+                    stage = 3;
+                    web.evaluateJavascript("(()=>{const a=JSON.parse(" + payload + ");for(const [k,v] of Object.entries(a)){const key='cp_'+k;if(localStorage.getItem(key)===null)localStorage.setItem(key,v)}return true})()", result -> {
+                        if (web != game) return;
+                        payload = null;
+                        if ("true".equals(result)) startup.edit().putBoolean("dominio_proprio",true).apply();
+                        web.setWebViewClient(client);
+                        web.getSettings().setBlockNetworkLoads(false);
+                        web.loadUrl(Assets.START);
+                    });
+                }
+            }
+        });
+        view.loadDataWithBaseURL(legacy, blank, "text/html", "UTF-8", null);
     }
 
     private void clearAttempt() {
@@ -155,7 +246,7 @@ public final class JornadaActivity extends Activity {
         cover.findViewById(R.id.retry).setOnClickListener(v -> open());
         cover.findViewById(R.id.browser).setOnClickListener(v -> {
             // Abertura voluntária. O endereço nunca recebe código de sala ou dados da partida.
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Assets.START));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Assets.START + "online/"));
             intent.addCategory(Intent.CATEGORY_BROWSABLE);
             try { startActivity(intent); }
             catch (ActivityNotFoundException | SecurityException missing) {
@@ -195,12 +286,15 @@ public final class JornadaActivity extends Activity {
     }
 
     @Override protected void onStop() {
+        stopPendingMic();
+        if (game != null) game.evaluateJavascript("window.cuboEncerrarVoz && window.cuboEncerrarVoz()", null);
         // Uma saída normal para outro aplicativo não é uma falha de abertura.
         clearAttempt();
         super.onStop();
     }
 
     private void release() {
+        stopPendingMic();
         removeCover();
         WebView previous = game;
         game = null;

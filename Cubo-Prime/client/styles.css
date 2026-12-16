@@ -186,3 +186,13 @@ dialog[open]{animation:in .19s ease-out}
 .ending{width:min(515px,90vw)}
 .ending h1{margin:.25em 0 .35em}
 .ending .buttonRow{margin-top:20px}
+
+.homeTools{z-index:2}
+.homeTools .installIcon{min-height:44px;padding:8px 13px;gap:6px;color:var(--gold)}
+.installSteps{margin:16px 0 0;padding-left:1.4em;line-height:1.45}
+.installSteps li+li{margin-top:12px}
+.installSteps li::marker,.installSteps svg{color:var(--gold);font-weight:900}
+@media(max-width:370px){
+ .homeTools{gap:6px}
+ .homeTools .installIcon{font-size:.9rem;padding:8px 10px}
+}

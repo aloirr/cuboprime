@@ -301,7 +301,17 @@ function singularity(ctx,center,radius,f,light){
 }
 function foeRelease(ctx,f){
  const {key:k,color,accent,zones,trail,spark,origin:o,mode,tier,fire,camera}=ctx
- const light=fade(f,.186),at=ease(f/.507)
+ const light=fade(f,.186),at=ease(f/ctx.strike)
+ const reach=clamp(f/ctx.strike)
+ for(const i of ctx.recipients){
+   const [x,z]=ctx.team[i]
+   trail(color,.218,light*.9,(p,u)=>{
+     const q=reach*u
+     p.set(o.x+(x-o.x)*q,blend(o.y,1.3,q)+1.24*S(pi*q),blend(o.z,z,q))
+   })
+   trail(accent,.118,light,(p,u)=>p.set(x+1.29*C(tau*u),.12,z+1.29*S(tau*u)),32)
+ }
+ if(!ctx.echo)trail(color,.225,light,(p,u)=>p.set(8.3*C(tau*u)*reach,.19,2.1+6.1*S(tau*u)*reach),60)
  const row=zones.find(s=>s.band)
  if(row){
   const y=mode==='clock'?1.62:.993
@@ -321,7 +331,7 @@ function foeRelease(ctx,f){
   }
  }
  zones.filter(pt=>!pt.band).forEach(({x,z,r},n)=>{
-   const u=clamp((f-.032*n)/.547)
+   const u=clamp((f-.032*n)/(ctx.strike-.032*n))
    const arc=ease(u),leave=fade(u,.131)
    if(mode==='wings'||mode==='prism'||mode==='eclipse'||mode==='vortex'){
     for(let j=0;j<4;j++){
@@ -438,9 +448,14 @@ export function spellcraft(root,action,start,aim,eco){
  if(foe)origin.y=bossCenters[key]
  const strike=(action.impact-action.start-action.wind)/action.length
  const tier=actor===3?key>=6?1:.61:key*.25
- const ctx={actor,key,team:target,origin,aim:dest,zones,eco,tier,strike,head:foe?origin.y:actor===2?1.389:1.654,
+ const ctx={actor,key,echo:action.echo,recipients:action.recipients||[],team:target,origin,aim:dest,zones,eco,tier,strike,head:foe?origin.y:actor===2?1.389:1.654,
     mode:spec.shape,color:stain,accent:action.rapid?tint(forms[key].trim):accents[actor][key],seeds:seeds(actor*11+key),spark,trail,fire:mode?corona(root,mode,stain):null}
  const marks=foe?zones.filter(p=>!p.band).map(p=>[v(p.x,1.31,p.z),p.r*.671]):[[dest,1.088+.494*tier]]
+ if(foe&&!action.echo)for(const i of ctx.recipients){
+   const [x,z]=target[i]
+   if(!marks.some(([pt])=>Math.hypot(x-pt.x,z-pt.z)<.7))marks.unshift([v(x,1.31,z),.81])
+ }
+ for(const j of action.minions||[])marks.push([v(j?5.1:-5.1,1.4,-4.43),.7])
  const row=zones.find(p=>p.band)
  if(foe&&row)marks.push([v(0,1.1,row.z),1.184])
  if(actor===1&&(key===2||key===3))dest.y=1.452

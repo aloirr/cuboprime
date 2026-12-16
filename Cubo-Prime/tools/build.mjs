@@ -1,8 +1,8 @@
-import {readFileSync as read,writeFileSync as write,mkdirSync,existsSync} from 'node:fs'
+import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 const raw=f=>read(f,'utf8')
-const icons='bot check castle hand-coins user-round circle-question-mark user-minus circle-check users gamepad-2 key-round house play volume-x volume-2 chevron-left shield-check wind shopping-bag copy log-out orbit book-open pause skip-forward clapperboard music circle-help gem star sparkles trophy menu shield sword swords heart timer zap crown sun-moon sun waves rotate-ccw clock lock-keyhole droplet flame mountain cloud-lightning heart-pulse chess-king coins maximize monitor'.split(' ')
+const icons='bot check castle hand-coins user-round circle-question-mark user-minus circle-check users gamepad-2 key-round house play volume-x volume-2 chevron-left shield-check wind shopping-bag copy log-out orbit book-open pause skip-forward clapperboard music circle-help gem star sparkles trophy menu shield sword swords heart timer zap crown sun-moon sun waves rotate-ccw clock lock-keyhole droplet flame mountain cloud-lightning heart-pulse chess-king coins maximize monitor share square-plus mic mic-off'.split(' ')
 const glyphs=new URL('icons/',import.meta.resolve('lucide-static/package.json'))
 const lucide=Object.fromEntries(icons.map(n=>[n,raw(new URL(n+'.svg',glyphs)).split('-->')[1].trim().replace('<svg','<svg aria-hidden="true"')]))
 const result=await build({entryPoints:['client/main.js'],write:false,minify:true,format:'iife',bundle:true,target:['safari15.4','chrome100'],define:{LUCIDE:JSON.stringify(lucide)}})
@@ -13,7 +13,7 @@ const files={
  'app.js':['text/javascript; charset=utf-8',client],
  'licencas.txt':['text/plain; charset=utf-8',['three','exo-2','nunito-sans','lucide-static','narracao','musica'].map(n=>raw('licenses/'+n+'.txt')).join('\n\n')+'\n'+raw('node_modules/qrcode-generator/package.json').match(/"license": "[^"]+"/)?.[0]]
 }
-const images=['escolhas.webp','destinos.webp','desfechos.webp','tempestade.webp','guardioes.webp','anfitrioes.webp','aurora.webp','herois.webp','reinos.webp','abertura.webp','avatares.webp','conjuntos.webp','vitoria.mp4','exo-2.woff2','exo-slant.woff2','nunito-sans.woff2','prisma.svg']
+const images=['jardins.mp4','reencontro.webp','thathyany.webp','elenco.webp','fenix.webp','feras.webp','moradores.webp','feira.webp','arena.webp','escolhas.webp','destinos.webp','desfechos.webp','tempestade.webp','guardioes.webp','anfitrioes.webp','aurora.webp','herois.webp','reinos.webp','abertura.webp','avatares.webp','conjuntos.webp','vitoria.mp4','exo-2.woff2','exo-slant.woff2','nunito-sans.woff2','prisma.svg']
 const data={}
 for(const file of images){
  const mime=file.endsWith('mp4')?'video/mp4':file.endsWith('webp')?'image/webp':file.endsWith('svg')?'image/svg+xml':'font/woff2'
@@ -42,10 +42,6 @@ const service=await build({
 })
 files['cubo-offline.js']=['text/javascript; charset=utf-8',service.outputFiles[0].text]
 mkdirSync('dist/server',{recursive:true})
-if(existsSync('.openai/hosting.json')){
- mkdirSync('dist/.openai',{recursive:true})
- write('dist/.openai/hosting.json',read('.openai/hosting.json'))
-}
 write('worker/assets.js','export const assets='+JSON.stringify(files))
 await build({entryPoints:['worker/main.js'],outfile:'dist/server/index.js',bundle:true,target:'es2022',minify:true,platform:'browser',format:'esm'})
 let offline=html.replace(/<link rel="(?:preload|manifest|apple-touch-icon)"[^>]*>/g,'').replace('<link rel="stylesheet" href="/styles.css">',()=>'<style>'+css+'</style>').replace('<script type="module" src="/app.js"></script>','').replace('</body>',()=>'<script>window.CP_LOCAL=true;'+client.replaceAll('</script','<\\/script')+'</script></body>')

@@ -454,3 +454,29 @@
 .revival{position:absolute;opacity:0;bottom:calc(var(--bottom) + 4vh);left:50%;transform:translateX(-50%);width:max-content;max-width:93%;text-align:center;font:850 clamp(15px,2.25vmin,26px) Body,sans-serif;text-shadow:0 2px 4px #06041e,0 0 11px #130426;padding:.19em .6em .52em;background:linear-gradient(90deg,transparent,#090823c2 16% 84%,transparent)}
 .revival .enemyLife{margin:.23em auto .4em}
 .revival .enemyLife span{width:0;transition:none}
+
+/* O microfone e o som do jogo têm controles independentes. */
+.voiceButton{position:relative}
+.voiceButton[aria-pressed=true]{color:#082023;background:#72f6d1;border-color:#c4ffef}
+.voiceButton.round span,.voiceButton:not(.round) b{display:none}
+.voiceButton.round b{position:absolute;bottom:-3px;right:-3px;border-radius:50%;background:#101d37;color:#9dffea;border:1px solid;width:20px;height:20px;line-height:18px;font-size:.78rem}
+.shareBlock .voiceButton{display:flex;width:100%;margin:9px auto 0}
+.shareBlock .voiceButton span{font-size:.95rem}
+@media(orientation:landscape) and (max-height:500px){
+ .shareBlock .qr{width:24vh;margin:4px auto 7px}
+ .shareBlock .voiceButton{margin-top:6px;min-height:41px;padding:7px 10px}
+}
+
+.liveMic{display:none}
+.onAir .liveMic{background:#08243fef;border:1px solid #69e8db;color:#7bffdf;min-height:42px;padding:6px 12px;border-radius:22px;align-items:center;gap:6px;font-size:.91rem}
+.onAir #card .liveMic{display:flex;margin:0 42px 14px 0;width:auto}
+#app.onAir>.liveMic{display:flex;position:absolute;left:var(--left);top:var(--top);z-index:61;font-size:0;width:42px;height:42px;padding:0;justify-content:center}
+#app>.liveMic svg{width:22px;height:22px}
+#app.onAir.playing:has(#hud .voiceButton):not(:has(#story)):not(:has(#celebrate))>.liveMic,
+#app.onAir:not(.playing):has(.lobby)>.liveMic{display:none}
+@media(orientation:portrait) and (max-height:660px){
+ .centerPage .lobby{padding:13px 14px;align-self:flex-start;margin-block:auto}
+ .lobby .shareBlock{padding-bottom:9px;margin-bottom:8px}
+ .lobby .row{margin-block:6px}
+ .lobby .face{--size:36px}
+}

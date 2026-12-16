@@ -1,5 +1,5 @@
 import {T,group,egg,box,tube,beam,shadow,gem,lathe,pi,S,C,tau,batch,sides,gilt,ink,canvasTex,lightGold,taper,disk,rock} from './shape.js'
-import {designFor,pigments,blocked,goods} from '../src/cities.js'
+import {designFor,pigments,blocked,goods,shopLabel} from '../src/cities.js'
 import {rng} from '../src/questions.js'
 
 const skins=['#f2a571','#ac613c','#c87b56','#ffbd95','#965136']
@@ -139,7 +139,7 @@ function townsfolk(root,s,city){
      const badge=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sigil.add(badge)
      badge.scale.set(1.03,1.03,1)
    }else{
-     const flag=textTag(sigil,musician?'♫  '+info.label:goods[info.item],musician?'#ffaeef':'#ffe990')
+     const flag=textTag(sigil,musician?'♫  '+info.label:s.level===2?shopLabel(info):goods[info.item],musician?'#ffaeef':'#ffe990')
      flag.position.y=.119
    }
    return [(t,local,q)=>{

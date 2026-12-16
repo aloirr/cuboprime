@@ -1,7 +1,7 @@
 import {T,group,S,C,pi,tau,lightmap,ring,disk,batch,sides,gem,taper,polygon,charm} from './shape.js'
 import {brush} from './lightbrush.js'
 import {costume} from './costume.js'
-import {forms} from '../src/forms.js'
+import {forms,collapse} from '../src/forms.js'
 
 const smooth=T.MathUtils.smoothstep
 const ink='#150f2d'
@@ -138,6 +138,12 @@ export function metamorphosis(pivot,carrier,anchor,n){
    suit(t,stretch,reduced)
    if(!fx.visible)return
    carrier.scale.multiplyScalar(1+.096*stretch-.142*fade)
+   if(rise){
+     const down=collapse(h)
+     carrier.scale.y*=1-.39*down
+     carrier.rotation.x+=down*(reduced?.15:.97)
+     carrier.rotation.z+=down*(reduced?0:.24)
+   }
    if(!reduced){
      carrier.rotation.x+=fade*.184-.217*S(pi*grow)
      carrier.position.y+=S(pi*grow)*.713

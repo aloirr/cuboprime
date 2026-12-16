@@ -15,3 +15,5 @@ window.cuboGuardar=()=>{
  }
  resetInput()
 }
+
+window.cuboEncerrarVoz=()=>chat.stop()

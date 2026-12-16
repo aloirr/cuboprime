@@ -191,7 +191,7 @@ function berserker({piece,origin,aim,color,hit},k){
    }
    lightmap(p,2.26,0,0,3.764,'#46dcb0',.85)
   },(p,u)=>{
-    p.position.copy(path(origin,aim,ease(1.39*u)))
+    p.position.copy(path(origin,aim,ease((.692-.012*j)*u/(hit-.022-j*.16))))
     p.rotation.set(.617,j?.4:-.4,(j?-1:1)*(u*3.168-1.56))
     p.scale.setScalar(.274+.823*pulse(u))
   })
@@ -280,7 +280,7 @@ function archer({piece,origin,aim,hit,color},k){
      lightmap(p,0,.845,0,3.26,'#ffc942',.824)
      for(let j=0;j<8;j++)gem(p,.17*C(j*2.826),-.7-j*.39,.17*S(j*2.826),.03,1.47,.044,lightGold)
    },(p,u)=>{
-     p.position.copy(path(origin,aim,Math.min(u*1.62,1.257)))
+     p.position.copy(path(origin,aim,Math.min(u*.581/(hit-.074),1.257)))
      p.quaternion.setFromUnitVectors(v(0,1,0),dir);p.rotateY(u*4.2)
    })
    piece(hit,.947,aim,p=>{
@@ -389,7 +389,7 @@ function timeline(root,strength=1){
 }
 
 // The enemy spell appears at the very same ground coordinates used by the damage check.
-function enemyMagic({piece,color,zones,enraged,rapid},k){
+function enemyMagic({piece,color,zones,hit,enraged,rapid},k){
  const marked=zones.filter(z=>!z.band)
  const band=zones.find(z=>z.band)
  const source=v(0,3.47,-5.38)
@@ -437,7 +437,7 @@ function enemyMagic({piece,color,zones,enraged,rapid},k){
      }
      gem(p,0,0,0,.333,.88,.433,white)
      lightmap(p,0,0,0,5.72,rapid?color:'#ff6721',.92)
-    },(p,u)=>{p.position.copy(path(source,center,ease(u*1.247)));p.position.y+=1.77*pulse(u);p.rotation.x=.607*(1-u)})
+    },(p,u)=>{const d=ease(u*(.632+delay)/(hit-.01));p.position.copy(path(source,center,d));p.position.y+=1.77*pulse(d);p.rotation.x=.607*(1-u)})
     piece(.332,1,floor,p=>{flame(p,1.625,color);ring(p,0,0,0,r,.077,lightGold)},(p,u)=>{p.scale.set(1,.021+1.471*pulse(u),1);p.rotation.y=u*1.725})
    }else if(k===1||k===6){
      for(let j=0;j<3;j++)piece(delay+j*.074,.775+j*.07,center,p=>{
@@ -492,7 +492,7 @@ function enemyMagic({piece,color,zones,enraged,rapid},k){
           beam(p,[1.15*S(a),.15,1.15*C(a)],[.71*S(a),2.91,.71*C(a)],.146,j%2?color:gold,true)
        }
        lightmap(p,0,0,0,6.112,'#ff571b',.842)
-     },(p,u)=>{p.position.y=.477+8.814*(1-ease(u*1.684));p.rotation.y=2.31*u})
+     },(p,u)=>{p.position.y=.477+8.814*(1-ease(u*(.807-delay)/(hit-.023-delay)));p.rotation.y=2.31*u})
    }else if(k===9){
      piece(delay,.976,center,p=>{
        egg(p,0,0,0,1.474,1.474,1.474,'#100724',true)
@@ -532,7 +532,7 @@ export function sequenceFX(root,action,eco){
  const color=castColor(action)
  const timelineFX=timeline(root),{node,piece,seek}=timelineFX
  const hit=(action.impact-action.start-action.wind)/action.length
- if(i===3)enemyMagic({piece,color,zones,enraged:action.enraged,rapid:action.rapid},k)
+ if(i===3)enemyMagic({piece,color,zones,hit,enraged:action.enraged,rapid:action.rapid},k)
  else{
   ;[crownMagic,berserker,archer][i]({piece,origin:start,aim,team,hit,color},k)
   // A supporting cast still deals damage. Its second impact is on the enemy.

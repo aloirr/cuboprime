@@ -31,7 +31,7 @@
 .runeBurst i{border-style:dotted;border-width:3px;opacity:.45}
 .runeBurst b{inset:13%;opacity:.8;border-width:1px;transform:rotate(45deg);border-radius:15%}
 .runeBurst svg{width:42%;height:42%;filter:drop-shadow(0 0 6px currentColor)}
-.bossArt{display:block;width:100%;height:100%;background-image:url(/guardioes.webp);background-size:500% 200%;background-repeat:no-repeat;filter:drop-shadow(0 0 14px var(--glow))}
+.bossArt{display:block;width:100%;height:100%;background-image:url(/feras.webp);background-size:300% 300%;background-repeat:no-repeat;filter:drop-shadow(0 0 14px var(--glow))}
 .beastReveal{position:relative;width:clamp(128px,32vmin,205px);aspect-ratio:1;margin:0 auto 4px}
 .beastReveal:before{content:"";position:absolute;inset:3%;border-radius:50%;background:radial-gradient(#1e1647cc 51%,var(--glow) 63%,transparent 67%);opacity:.63}
 .essences{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px auto 15px}
@@ -45,9 +45,17 @@
 @media(prefers-reduced-motion:no-preference){
  .runeBurst i{animation:orbitGlyph 15s linear infinite}
  .airGlow i{animation:drift var(--d) var(--t) ease-in-out infinite}
- .beastReveal .bossArt,.essences svg{animation:riseIcon 1.45s ease-in-out infinite alternate}
- .essences svg:nth-child(2){animation-delay:-1s}
- .essences svg:last-child{animation-delay:-1.9s}
+ .beastReveal .bossArt{animation:riseIcon 1.45s .86s ease-in-out infinite alternate}
+ .beastReveal .emerge{animation:unseal .86s both}
+ .beastReveal .attune,.beastReveal .attune>*{animation-delay:.29s;animation-duration:.84s}
+ .discovery h2{animation:sealTitle .4s .36s backwards}
+ .essences span{animation:ignite .48s .49s backwards}
+ .essences span:nth-child(2){animation-delay:.61s}
+ .essences span:last-child{animation-delay:.73s}
+ .resident .report:is(.westClue,.eastClue){animation:findClue .64s both}
+ .resident .report:is(.westClue,.eastClue) svg{animation:ignite .66s both}
+ .westClue{--side:-32px;color:#ffd27e!important}
+ .eastClue{--side:32px;color:#78edff!important}
 }
 @media(max-height:490px){.beastReveal{width:90px}.discovery .essences{margin:4px auto 7px}}
 @media(prefers-reduced-motion:reduce){
@@ -60,3 +68,36 @@
 .skillSpark{color:var(--h);display:grid;place-items:center;filter:drop-shadow(0 0 5px currentColor)}
 .skillSpark svg{height:28px;width:28px}
 .srOnly{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+
+.beastReveal .emerge{height:100%;position:relative}
+.beastReveal .attune{top:48%;width:140%;color:var(--glow)}
+@keyframes unseal{
+ 0%{transform:translateY(14%) scale(.12);opacity:0}
+ 32%{transform:scale(.34);filter:brightness(3);opacity:1}
+ 48%{transform:translateY(-4%) scale(1.16);filter:brightness(1.6)}
+ 74%{transform:scale(.96)}
+ 100%{transform:scale(1)}
+}
+@keyframes sealTitle{from{transform:translateY(7px);opacity:0}}
+@keyframes ignite{0%{opacity:0;transform:scale(.2)}52%{transform:scale(1.48);filter:brightness(2)}}
+@keyframes findClue{
+ from{transform:translateX(var(--side));opacity:0}
+ 52%{transform:translateX(0);text-shadow:0 0 12px currentColor;filter:brightness(1.5)}
+}
+.zoomBar{display:grid;grid-template-columns:1fr minmax(44px,.65fr) minmax(78px,1fr) minmax(44px,.65fr);gap:7px;align-items:center;color:#ffdc8e}
+.zoomBar .btn{padding:5px;min-height:44px;margin:0;font-size:1.36rem}
+.zoomBar output{font-size:1rem;font-variant-numeric:tabular-nums}
+.bossArt.firebird{background-image:url(/fenix.webp)}
+
+/* Jardins do céu */
+#celebrate.jardins button{top:calc(var(--top) + 10px);bottom:auto}
+.sagaFrame.atlas0.tile0{background-image:url(/reencontro.webp);background-size:cover;background-position:center}
+.angelParty .face.h0,.angelParty .outfit.a0,.face.angelFace,.angelParty .soul0 div{background-image:url(/thathyany.webp);background-size:300% 300%;background-position:0 100%}
+.trio.unlocked{grid-template-columns:repeat(4,minmax(0,1fr))}
+.unlocked .heroTile{padding-inline:3px}
+.unlocked .heroTile strong{font-size:clamp(.95rem,2.2vmin,1.27rem)}
+@media(max-width:570px) and (orientation:portrait){
+ .trio.unlocked{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .unlocked .heroTile{padding-block:9px;gap:3px}
+ .unlocked .heroTile .face{--size:clamp(46px,9vh,74px);margin-bottom:2px}
+}

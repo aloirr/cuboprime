@@ -6,25 +6,25 @@
   <meta name="theme-color" content="#0c0d20">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>Cubo Prime · Jornada Heroica | Baixar ou jogar</title>
-  <meta name="description" content="Jogue Cubo Prime no navegador ou baixe o APK para Android. Um RPG cooperativo em português para até três jogadores, com 30 fases e sete finais.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Cubo Prime · Jornada Heroica | Jogar online, Android e iPhone</title>
+  <meta name="description" content="Jogue Cubo Prime online, no Android ou no iPhone. Um RPG cooperativo em português para até três jogadores, com 30 fases e sete finais.">
   <meta property="og:title" content="Cubo Prime · Jornada Heroica">
-  <meta property="og:description" content="Enfrentem o Imperador Umbra juntos. Baixe para Android ou jogue no navegador.">
+  <meta property="og:description" content="Junte-se a Samuel, Gustavo e Alexandre contra o Imperador Umbra. Jogue online, no Android ou no iPhone.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:image" content="{{CAPA}}">
-  <meta property="og:image:alt" content="Um herói de capa vermelha observa o castelo ao pôr do sol.">
+  <meta property="og:image:alt" content="Gustavo, Samuel e Alexandre com o Cubo diante de Aurélia, Porto Coral e Celéstia.">
   <link rel="icon" href="arte/prisma.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="arte/cubo-180.png">
   <link rel="preload" href="arte/exo-slant.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilo.css">
-  <script defer src="pagina.js"></script>
+  <link rel="stylesheet" href="estilo.css?v=15">
+  <script defer src="pagina.js?v=15"></script>
 </head>
 <body>
   <main>
     <section class="abertura" aria-labelledby="titulo">
-      <img class="mundo" src="arte/abertura.webp" alt="" width="1672" height="941" fetchpriority="high">
+      <img class="mundo" src="arte/trio.webp" alt="" width="1983" height="793" fetchpriority="high">
       <header class="largura">
         <div class="selo">
           <img src="arte/prisma.svg" width="42" height="42" alt="">
@@ -41,26 +41,37 @@
         <div class="apresentacao">
           <h1 id="titulo">Cubo <span>Prime</span></h1>
           <p class="dados">1 a 3 jogadores <i></i> 30 fases <i></i> 7 finais</p>
-          <p class="historia">Umbra partiu o Cubo e roubou o amanhecer. Reúna o trio e traga a luz de volta às ilhas.</p>
+          <p class="historia">Umbra partiu o Cubo e roubou o amanhecer. Ajude Samuel, Gustavo e Alexandre a trazer a luz de volta às ilhas.</p>
           <div class="acoes">
+            <a class="acao" id="jogar" href="{{JOGAR}}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4a1 1 0 0 1 1.53-.85l13 8a1 1 0 0 1 0 1.7l-13 8A1 1 0 0 1 6 20Z"/></svg>
+              Jogar online · Anime
+            </a>
             <a class="acao" id="baixar" href="{{APK}}" aria-describedby="versao">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>
               Baixar APK
             </a>
-            <a class="acao" id="jogar" href="{{JOGAR}}">
-              <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z"/></svg>
-              Jogar no navegador
-            </a>
           </div>
-          <p id="versao">Android {{ANDROID}}+ · Versão {{VERSAO}} · {{TAMANHO}}</p>
-          <p id="iphone" hidden>No iPhone ou iPad, jogue pelo Safari. O APK é para Android.</p>
+          <p id="versao">APK {{VERSAO}} · Android {{ANDROID}}+ · {{TAMANHO}}<br><span>Voz em equipe · <a href="#voz">Como ligar o microfone</a></span></p>
+          <a class="ios" href="{{JOGAR}}#instalar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3M12 14V2m-4 4 4-4 4 4"/></svg>
+            Adicionar à Tela de Início no iPhone ou iPad
+          </a>
+        </div>
+        <div id="trailer">
+          <a id="assistir" href="anime/Cubo-Prime-Trailer.mp4" aria-label="Assistir ao trailer de Cubo Prime, 45 segundos">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z" fill="currentColor" stroke-linejoin="round"/></svg>Assistir ao trailer <small>0:45</small></span>
+          </a>
+          <video hidden playsinline controls preload="none" aria-label="Trailer do Cubo Prime" width="1280" height="720"></video>
+          <p role="status" hidden>Carregando trailer…</p>
+          <button type="button" hidden aria-label="Fechar trailer">×</button>
         </div>
       </div>
     </section>
 
     <div class="largura conteudo">
       <section aria-labelledby="fotos">
-        <h2 id="fotos">Cenas do jogo</h2>
+        <h2 id="fotos">Cenas do modo clássico 3D</h2>
         <div class="galeria">
           <a href="telas/aurelia.jpg">
             <img src="telas/aurelia.jpg" alt="Os heróis entre as bancas da Feira de Aurélia" width="852" height="393" loading="lazy">
@@ -83,17 +94,29 @@
           <details id="instalar">
             <summary>Como instalar no Android?</summary>
             <ol>
-              <li>Atualize o Chrome e o Android System WebView pela Play Store.</li>
+              <li><strong>Já tem a versão 1.0.3?</strong> Instale a {{VERSAO}} por cima e toque em <strong>Atualizar</strong>. Mantenha o aplicativo instalado para preservar suas partidas.</li>
+              <li><strong>Já tem a versão 1.0.2?</strong> A assinatura mudou. O Android exige remover a versão anterior para instalar a {{VERSAO}}. Isso apaga as partidas locais. Para manter seu progresso antigo, conserve o aplicativo e <a href="{{JOGAR}}">jogue a nova versão online</a> com uma partida separada.</li>
+              <li>O APK já inclui o modo Anime e a Thathyany, desbloqueada ao concluir o primeiro final.</li>
               <li>Toque em <a href="{{APK}}">Baixar APK</a>. Em <strong>Downloads</strong>, abra <strong>{{ARQUIVO}}</strong> e toque em <strong>Instalar</strong>.</li>
               <li>Se o Android solicitar, permita a instalação por essa fonte. Retire a permissão depois e mantenha o Play Protect ativo.</li>
             </ol>
-            <p>Para conferir o instalador, compare o SHA-256 com a <a href="{{SOMA}}">soma registrada no GitHub</a>.</p>
+            <p>Para conferir o instalador, compare o SHA-256 com a <a href="{{SOMA}}">soma do APK {{VERSAO}}</a>.</p>
             <code>{{SHA}}</code>
           </details>
-          <details id="safari">
-            <summary>Como jogar no iPhone ou iPad?</summary>
-            <p>Abra o <a href="{{JOGAR}}">link do jogo</a> no Safari. Se estiver em outro app, mantenha o link pressionado, copie o endereço e cole na barra do Safari.</p>
-            <p>Para criar um atalho, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>. Use o mesmo atalho para retomar a partida.</p>
+          <details id="instalar-ios">
+            <summary>Como instalar no iPhone ou iPad?</summary>
+            <ol>
+              <li>No Chrome ou Safari, <a href="{{JOGAR}}#instalar">abra o jogo com o guia de instalação</a>. Para rever o guia, toque em <strong>Instalar</strong> no menu inicial.</li>
+              <li>Na barra do navegador, toque em <strong>Compartilhar</strong>, role o menu e escolha <strong>Adicionar à Tela de Início</strong>. Se aparecer <strong>Abrir como App da Web</strong>, deixe a opção ativada. Toque em <strong>Adicionar</strong>.</li>
+              <li>Abra o ícone <strong>Cubo Prime</strong> com internet e aguarde a mensagem <strong>Pronto para jogar sem internet</strong>.</li>
+            </ol>
+            <p>Abra o jogo pelo domínio cuboprime.macuxifdv.com.br antes de criar o atalho. Conserve o ícone antigo se ainda precisar acessar uma partida salva.</p>
+          </details>
+          <details id="voz">
+            <summary>Como conversar por voz?</summary>
+            <p>Crie uma sala ou entre com o código. Cada jogador deve tocar em <strong>Ativar microfone</strong>, confirmar em <strong>Ligar microfone</strong> e permitir o acesso. Use o <a href="{{JOGAR}}">jogo online</a> ou o APK {{VERSAO}}.</p>
+            <p>O microfone verde indica que você está com a voz ligada. Toque nele para desligar. Ao sair da sala ou colocar o jogo em segundo plano, a conversa é interrompida. Silenciar o jogo afeta apenas a música e os efeitos.</p>
+            <p>Compartilhe o código só com pessoas de confiança. A voz usa uma conexão direta entre os aparelhos e o jogo não grava as conversas. Se a rede bloquear a chamada, tente outra conexão. Fones de ouvido ajudam a evitar eco.</p>
           </details>
           <details>
             <summary>Como jogar em família?</summary>
@@ -105,7 +128,7 @@
     </div>
   </main>
   <footer class="largura">
-    <a href="{{REPO}}">Código no GitHub</a>
+    <a href="https://github.com/aloirr/cuboprime">Código no GitHub</a>
     <a href="arte/exo-2.txt">Licença da fonte</a>
   </footer>
   <dialog id="foto" aria-labelledby="legenda">

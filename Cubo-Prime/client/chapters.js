@@ -1,5 +1,6 @@
+import {member} from '../src/party.js'
 import {dust,crest} from './flair.js'
-import {heroes,ids,journey} from '../src/content.js'
+import {ids,journey} from '../src/content.js'
 import {forks,crossroads,lastLevel,chapterNames,chapterIndex,encounter,sealCounts,seals,endings,outcome,extraTraining,voteTotal,isForkStage} from '../src/saga.js'
 import {icon,ico,btn,face} from './widgets.js'
 
@@ -12,8 +13,8 @@ export function choicePage(s,i,draft=null){
  const count=s.players.filter(p=>!p.bot).length
  const scene=s.path.length
  const tone=pick===null?'#ffdf88':seals[f.options[pick].seal].color
- const note=count===2?'<p class="voteNote">Desempate de '+heroes[s.captain].name+'</p>':''
- const party=ids.filter(j=>!s.players[j].bot).map(j=>'<span class="voter '+(s.votes[j]!==null?'voted':j===i?'current':'')+'" title="'+heroes[j].name+'">'+face(j)+'</span>').join('')
+ const note=count===2?'<p class="voteNote">Desempate de '+member(s,s.captain).name+'</p>':''
+ const party=ids.filter(j=>!s.players[j].bot).map(j=>'<span class="voter '+(s.votes[j]!==null?'voted':j===i?'current':'')+'" title="'+member(s,j).name+'">'+face(j)+'</span>').join('')
  const cards=f.options.map((opt,j)=>{
    const seal=seals[opt.seal],on=pick===j
    return `<button class="pathCard" data-do="pickRoute" data-key="${j}" aria-pressed="${on}" style="--seal:${seal.color}" ${voted?'disabled':''}>
@@ -25,7 +26,7 @@ export function choicePage(s,i,draft=null){
    <div class="sagaVista" style="--glow:${tone}">${sceneArt(scene)}${dust(20)}${pick===null?'':'<span class="lightSweep"></span>'}</div>
    ${top('Escolha '+(s.path.length+1)+'/'+forks.length)}
    <section class="sagaText"><h1>${f.title}</h1><p>${f.caption}</p>
-    ${count===1?'':'<div class="voteLine"><div>'+party+'</div><small>'+(voted?'Aguardando':heroes[i].name)+'</small></div>'}
+    ${count===1?'':'<div class="voteLine"><div>'+party+'</div><small>'+(voted?'Aguardando':member(s,i).name)+'</small></div>'}
     <div class="paths">${cards}</div>
     <div class="voteFoot">${btn('map','Rotas','glass','map')}${footer}</div>${note}
    </section></div></div>`
@@ -62,7 +63,7 @@ export function album(s){
 export function memory(s,key){
  if(!s.unlocked.includes(key))return ''
  const e=endings[key]
- return '<div class="memory">'+art(e.art)+'<h2>'+e.name+'</h2><p>'+e.line+'</p><p>'+e.promise+'</p><blockquote>'+e.voice+'</blockquote>'+btn('album','Ver finais','glass','book-open')+'</div>'
+ return '<div class="memory">'+art(e.art)+'<h2>'+e.name+'</h2><p>'+e.line+'</p><p>'+e.promise+'</p><blockquote>'+e.voice+'</blockquote>'+(key===0&&s.phase!=='fight'?btn('replayAngel','Rever cena','gold','clapperboard'):'')+btn('album','Ver finais','glass','book-open')+'</div>'
 }
 export function chapterLoot(s){
  const {level:n}=s
@@ -96,7 +97,7 @@ export function closing(s,i,mode){
   <div class="sagaVista">${art(e.art,e.name)}${dust(29)}</div>
   ${top(k===6?'Final secreto':'Final '+(k+1)+' de '+endings.length)}
   <section class="sagaText">
-   <div class="endingFlare">${icon('sun')} +25 PV na próxima jornada</div>
+   <div class="endingFlare">${icon('sun')} ${k===0?'Thathyany liberada · ':''}+25 PV na próxima jornada</div>
    <h1>${e.name}</h1><p>${e.line}</p><blockquote>${e.voice}</blockquote>
    ${sealsBar(s)}
    <div class="voteFoot">${btn('album','Finais · '+s.unlocked.length+'/'+endings.length,'glass','book-open')}${btn('rank','Placar','gold','trophy')}</div>

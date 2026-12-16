@@ -1,6 +1,11 @@
+import {roomVoice} from './voice.js'
+import {playMovie,releaseMovie} from './movie.js'
+import {checkOnReturn,canAddIcon} from './address.js'
+import {member} from '../src/party.js'
+import {crystalShot} from './crystals.js'
 import {channelFrame,pulse} from './flair.js'
 import {choicePage,album,memory,replay,confirmRevisit} from './chapters.js'
-import {fightRule,modelOf,isBeyond,seals,encounter} from '../src/saga.js'
+import {fightRule,modelOf,isBeyond,seals,encounter,outcome} from '../src/saga.js'
 import arrivals from './arrivals.json'
 import {drawFilm,runtime} from './story.js'
 import {entrance} from './entrance.js'
@@ -8,9 +13,9 @@ import {skyImage} from './tempest.js'
 import {downbeat,introMs} from '../src/encounter.js'
 import {preheat} from './horizon.js'
 import {newGame,pilot,step,stats,danger,canAct,dist,advanceCombat,heroic} from '../src/game.js'
-import {subjects,heroes,ids} from '../src/content.js'
+import {subjects,ids} from '../src/content.js'
 import {challenge} from '../src/questions.js'
-import {town,investigating,crystalPos,designFor,limitPoint,walkStep,objective,siteTitle} from '../src/cities.js'
+import {town,investigating,crystalPos,designFor,limitPoint,walkStep,hints,objective,siteTitle} from '../src/cities.js'
 import {nearby,updateDots} from './guide.js'
 import {World} from './world.js'
 import {Vista} from './vista.js'
@@ -22,12 +27,56 @@ import * as ui from './ui.js'
 const {btn,ico,icon,esc}=ui
 const $=id=>document.getElementById(id)
 const app=$('app'),stage=$('stage'),pages=$('pages'),dlg=$('modal'),card=$('card'),pad=$('pad')
+const chat=roomVoice(toast)
+const airControl=()=>btn('mic','Desligar microfone','liveMic','mic')
+app.insertAdjacentHTML('beforeend',airControl())
 const fromDevice=document.documentElement.hasAttribute('data-cp-cached')
 const offline=fromDevice||location.protocol==='file:'||window.CP_LOCAL===true
 let modal='',busy=false,draft=null,choice={},mode=null,net=null,live=null,me=1,slots=[]
 let stamp='',stampUI='',eventId=0,noticeTimer,optTimer,celebrating=false
 let world=null,player=[0,0],goal=null,moving=false,lastSent=0,dirty=false,shadowMove=false,keys={}
-let reveal=null
+let reveal=null,tour=null
+const savedZoom=box.get('zoom')
+let zoom=Number.isInteger(savedZoom)&&savedZoom>=80&&savedZoom<=150?savedZoom:100
+function setZoom(delta){
+ zoom=delta?Math.min(150,Math.max(80,zoom+delta)):100
+ box.set('zoom',zoom)
+ if(modal==='roomMenu'){
+   card.querySelector('.zoomBar output').textContent=zoom+'%'
+   for(const button of card.querySelectorAll('.zoomBar button')){
+     const change=Number(button.dataset.key)
+     button.disabled=change<0?zoom===80:change>0&&zoom===150
+   }
+ }else toast('Zoom '+zoom+'%',false,700)
+}
+function finishTour(play=true){
+ if(!tour)return
+ if(play&&!tour.playing)audio.scene(live)
+ tour.skip.remove()
+ stage.classList.remove('appearing')
+ tour=null
+ if(world)world.needsSnap=true
+ resetInput()
+}
+function startTour(){
+ resetInput()
+ const skip=document.createElement('div')
+ skip.className='filmTools'
+ skip.innerHTML=btn('skipCrystals','Pular','glass','skip-forward')
+ stage.append(skip)
+ stage.classList.add('appearing')
+ tour={elapsed:0,playing:false,skip,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+}
+function tourFrame(dt){
+ const shot=crystalShot(live,tour.elapsed,tour.reduced)
+ if(shot.downbeat&&!tour.playing){
+   tour.playing=true
+   audio.scene(live)
+ }
+ if(shot.finished){finishTour();return null}
+ tour.elapsed+=dt
+ return shot
+}
 let frameId=0,then=0,meeting=-1,sequence=[],film=null,previewNotes=0
 const clock=()=>mode==='net'?remoteNow():Date.now()
 const short=t=>Math.max(0,t-clock())
@@ -61,7 +110,8 @@ function finishReveal(){
  reveal.close();reveal=null;resetInput()
 }
 function resetNetwork(){
- finishReveal()
+ chat.stop()
+ finishReveal();finishTour(false)
  if(film)endStory(false)
  net?.close();net=null;resetInput();mode=null;live=null;slots=[];stamp='';stampUI='';eventId=0
  clearTimeout(optTimer);cancelAnimationFrame(frameId);frameId=0;then=0;celebrating=false
@@ -69,9 +119,11 @@ function resetNetwork(){
 function setPage(type,html){
  pages.dataset.view=type
  pages.innerHTML=html
+ if(net)chat.paint()
  stage.hidden=true;app.classList.remove('playing')
 }
 function home(){
+ document.body.classList.remove('angelParty')
  stopCinema()
  closeModal();resetNetwork()
  if(world?.scene)world.dispose()
@@ -80,12 +132,13 @@ function home(){
  audio.scene({phase:'home'})
 }
 function picker(t,seat,avail=[false,false,false],pin='',ticket=''){
- if(!box.get('lite'))preheat()
- choice={type:t,seat,diff:seat===2?0:1,avail,pin,ticket};repaint()
+ if(box.get('classic'))preheat()
+ const unlocked=['solo','share'].includes(t)&&!!(box.get('thathyany')||box.get('local')?.s?.unlocked?.includes(0))
+ choice={type:t,unlocked,angel:false,seat,diff:seat===2?0:1,avail,pin,ticket};repaint()
 }
 function repaint(){
  const a=choice
- setPage('picker',ui.picker(a.type,a.seat,a.diff,a.avail,a.pin))
+ setPage('picker',ui.picker(a.type,a.seat,a.diff,a.avail,a.pin,a.unlocked,a.angel))
 }
 function store(){
  if(mode==='net')box.set('online',{code:net.code,ticket:net.ticket})
@@ -111,6 +164,7 @@ function localStart(){
  resetNetwork()
  const a=choice,seed=crypto.getRandomValues(new Uint32Array(1))[0]
  const s=newGame(seed,a.seat)
+ s.angel=a.angel
  mode=a.type;me=a.seat;s.relay=mode==='share'
  slots=ids.map(i=>mode==='share'||me===i)
  ids.forEach(i=>s.players[i]=pilot(i,i===me?a.diff:undefined,!slots[i]))
@@ -170,6 +224,7 @@ async function act(type,extra={}){
  const updated=structuredClone(s)
  step(updated,me,snap)
  let next=mode==='share'?heroTurn(updated,me):me
+ if(type==='again'&&mode==='solo'){next=updated.captain;slots=ids.map(i=>i===next)}
  apply(updated,next)
 }
 function dataKey(s){
@@ -177,24 +232,28 @@ function dataKey(s){
  return [s.epoch,s.phase,s.level,s.turn,s.active,s.action?.id,JSON.stringify(s.quest),s.strikes,s.solved,s.rage,s.ready,s.used,s.bossHp,s.hp,s.mp,me,s.shards,s.players.map(p=>p?.bot),slots].join(';')
 }
 function makeWorld(force=false){
- const lite=box.get('lite')===true
+ const lite=!live?.angel&&box.get('lite')===true
  if(force&&world){world.dispose();world.r?.dispose();world=null;const c=$('play');c.replaceWith(c.cloneNode(false))}
  if(world)return
  const cv=$('play')
- if(!lite){
+ if(!lite&&!live?.angel&&box.get('classic')){
   try{world=new World(cv,box.get('ultra')===true);return}catch(err){console.warn('Modo de compatibilidade',err.name);cv.replaceWith(cv.cloneNode(false))}
  }
- world=new Vista($('play'))
+ world=new Vista($('play'),!lite)
+ world.angelParty=!!live?.angel
 }
 function apply(s,i,quiet=false){
  const old=live,lastMe=me
  const movedToNew=lastMe!==i
  if(!old)eventId=s.event
  live=s;me=i
+ document.body.classList.toggle('angelParty',!!s.angel)
+ if(s.unlocked?.includes(0)&&!box.get('thathyany'))box.set('thathyany',true)
  const stateTag=[s.level,s.epoch,s.phase,i].join('-')
  const changed=stamp!==stateTag
  if(changed){
    if(film&&old?.epoch!==s.epoch)endStory(false)
+   if(old?.epoch!==s.epoch||s.phase!=='walk')finishTour(false)
    resetInput();closeModal()
    dirty=false;shadowMove=false;lastSent=0
    player=(s.pos?.[i]||[0,0]).slice()
@@ -204,7 +263,7 @@ function apply(s,i,quiet=false){
      if(s.phase==='fight')reveal=entrance(s,clock(),stage,world,old?.phase==='walk')
    }
    const down=reveal?Math.max(0,(reveal.start-clock()+(reveal.end-reveal.start)*downbeat*1000/introMs)/1000):0
-   audio.scene(s,old,down,!!reveal&&down>.08)
+   if(!tour)audio.scene(s,old,down,!!reveal&&down>.08)
    if(old&&s.phase==='portal')audio.play('gate')
  }
  if(s.phase==='walk'&&!investigating(s)){
@@ -249,15 +308,16 @@ function apply(s,i,quiet=false){
    }else paint()
    if(modal==='shop')show('shop')
    if(modal==='roomMenu')show('roomMenu')
-   if(changed&&movedToNew)toast(heroes[me].name+' · sua vez')
+   if(changed&&movedToNew)toast(member(live,me).name+' · sua vez')
    return
  }
  pages.replaceChildren();app.classList.add('playing');stage.hidden=false
- if(!world)makeWorld()
+ if(!world||!!world.angelParty!==!!s.angel)makeWorld(!!world)
  const label=dataKey(s)
  if(stampUI!==label||changed){
     stampUI=label
     $('hud').innerHTML=ui.hud(s,i,player,mode)
+    if(net)chat.paint()
     $('commands').innerHTML=ui.commands(s,i,mode)
     const waiting=s.phase==='fight'?!canAct(s,i):s.phase==='walk'?s.solved[i]:s.ready[i]
     pad.hidden=waiting
@@ -271,14 +331,21 @@ function apply(s,i,quiet=false){
    else if(s.tries[i].length!==old?.tries?.[i]?.length)show('quiz')
  }
  if(town(s)&&old&&old.epoch===s.epoch&&JSON.stringify(s.quest)!==JSON.stringify(old.quest)){
-   if(modal==='log')show('log')
-   if(modal==='talk')s.quest.done?closeModal():show('talk',meeting)
-   if(s.quest.done&&!busy&&!film)toast('Cristais liberados ao norte!',false,3000)
-   else if(!modal&&!film&&objective(s)!==objective(old))pulse('acquire','#7affeb','book-open',objective(s))
+   if(s.quest.done&&!old.quest?.done){
+     startTour()
+     if(!film&&(!modal||modal==='talk'||modal==='log')){
+       show('discovery')
+       audio.discovery()
+     }
+   }else{
+     if(modal==='log')show('log')
+     if(modal==='talk')show('talk',meeting)
+     if(!modal&&!film&&!busy&&objective(s)!==objective(old))pulse('acquire','#7affeb','book-open',objective(s))
+   }
  }
  if(s.phase==='fight')effects(s)
  if(changed){
-   if(movedToNew&&mode==='share'&&!s.action&&!reveal)toast(heroes[me].name+' · sua vez',false,1480)
+   if(movedToNew&&mode==='share'&&!s.action&&!reveal)toast(member(live,me).name+' · sua vez',false,1480)
    if(town(s)&&s.level===1&&['lobby','end'].includes(old?.phase))beginStory()
    else if(town(s)&&!isBeyond(s.level)&&s.level%2&&old?.phase==='reward')beginStory(town(s))
    else if(town(s)&&s.level>1&&investigating(s)){
@@ -391,24 +458,35 @@ function showFrame(now){
 function stopCinema(){
  celebrating=false;clearTimeout(optTimer)
  const item=$('celebrate')
- if(item){item.querySelector('video')?.pause();item.remove()}
+ if(item){if(item.classList.contains('jardins'))audio.storySound(false);releaseMovie(item.querySelector('video'));item.remove()}
 }
-function cinema(paint){
+function cinema(paint,special=live?.phase==='end'&&outcome(live.path)===0){
  if(!celebrating)return
  const wrap=document.createElement('aside')
  wrap.id='celebrate'
  wrap.innerHTML='<video playsinline muted preload="auto" aria-label="O trio comemora a vitória"></video><button type="button" class="btn glass">Pular</button>'
  app.appendChild(wrap)
  const vid=wrap.querySelector('video')
- const finish=()=>{if(!celebrating)return;stopCinema();paint()}
+ const finish=()=>{if(!celebrating||!wrap.isConnected)return;stopCinema();paint()}
  wrap.querySelector('button').onclick=finish
- vid.muted=true;vid.playsInline=true
+ vid.muted=!special||audio.muted();vid.playsInline=true
  vid.onended=finish
- vid.onplaying=()=>{clearTimeout(optTimer);optTimer=setTimeout(finish,5300)}
+ if(!special)vid.onplaying=()=>{clearTimeout(optTimer);optTimer=setTimeout(finish,6900)}
  vid.onerror=finish
- vid.src='/vitoria.mp4'
- vid.play().catch(()=>{vid.controls=true})
- optTimer=setTimeout(finish,9500)
+ if(special){
+   wrap.classList.add('jardins')
+   audio.storySound(true)
+   vid.controls=true
+   vid.setAttribute('aria-label','Jardins do céu · O milagre de Thathyany')
+ }
+ const play=()=>vid.play().catch(()=>{
+   vid.controls=true
+   if(special&&!vid.muted&&wrap.isConnected){vid.muted=true;vid.play().catch(()=>{})}
+ })
+ if(!special)optTimer=setTimeout(finish,9500)
+ const source=special?'/jardins.mp4':'/vitoria.mp4'
+ if(location.protocol==='file:'||window.CP_LOCAL){vid.src=source;play()}
+ else playMovie(vid,source,play,finish)
 }
 function pop(text,x,y,color='#fff',delay=0,actor=null){
  const item=document.createElement('span')
@@ -437,19 +515,19 @@ function effects(s){
   if(e.id<=eventId)continue
   eventId=e.id
   if(e.type==='skill'){
-    pop('−'+e.hit,38+12*e.actor,34+e.actor*4,heroes[e.actor].color)
+    pop('−'+e.hit,38+12*e.actor,34+e.actor*4,member(live,e.actor).color,68)
     if(e.barrier)pop('Barreira '+e.barrier,50,67,'#76e5ff')
     else if(e.heals?.some(Boolean)){
       const restored=e.heals.filter(Boolean)
       if(restored.length===3&&new Set(restored).size===1)pop('+'+restored[0]+' por herói',50,67,'#80ffb0')
-      else for(const j of ids)if(e.heals[j])pop(heroes[j].name+' +'+e.heals[j],50,59+j*9,'#80ffb0',j*24)
+      else for(const j of ids)if(e.heals[j])pop(member(live,j).name+' +'+e.heals[j],50,59+j*9,'#80ffb0',j*24)
     }
-    if(e.spell>=2)pulse('impact',heroes[e.actor].color)
+    if(e.spell>=2)pulse('impact',member(live,e.actor).color)
     audio.impact(e.actor,e.spell)
   }else if(e.type==='enemy'){
     if(s.awakened||s.level>10)pulse('impact',encounter(s).tone||'#ff7b80')
     audio.impact(3,modelOf(s)-1)
-    if(e.harm[me])pop('−'+e.harm[me],50,68,'#ff9c9c',0,me)
+    for(const j of ids)if(e.harm[j])pop('−'+e.harm[j],50,68,j===me?'#ffac87':'#ffe6ad',60,j)
   }else if(e.type==='revive'){
     pulse('impact',encounter(s).tone||'#ffcb57')
     audio.rebirth()
@@ -475,26 +553,33 @@ function show(type,arg){
  else if(type==='confirmRevisit'){html=confirmRevisit(arg);title='Refazer escolha'}
  else if(type==='confirmAgain'){
    title='Nova campanha'
-   html='<h2>Começar outra jornada?</h2><p>O trio volta à fase 1 com a bênção e os finais descobertos. Os pontos, equipamentos e sinais recomeçam.</p>'+btn('again','Começar de novo','gold','rotate-ccw')+btn('close','Cancelar','glass')
+   const unlock=s.unlocked.includes(0)&&(mode!=='net'||me===0)
+   const option=unlock?btn('againAngel','Jogar com Thathyany','gold','sparkles'):''
+   html='<h2>Começar outra jornada?</h2><p>O trio volta à fase 1 com a bênção e os finais descobertos. Os pontos, equipamentos e sinais recomeçam.</p>'+option+btn('again',unlock?'Trio original':'Começar de novo',unlock?'glass':'gold','rotate-ccw')+btn('close','Cancelar','glass')
  }
  else if(type==='map'){html=ui.campaign(s);title='Jornada'}
  else if(type==='rank'){html=ui.ranking(s,me);title='Classificação'}
- else if(type==='character'){html=ui.rosterSheet(s,me,arg);title=heroes[arg].name}
+ else if(type==='character'){html=ui.rosterSheet(s,me,arg);title=member(live,arg).name}
  else if(type==='shop'){html=ui.market(s,me);title='Loja'}
+ else if(type==='addIcon'){html=ui.installGuide();title='Adicionar à Tela de Início'}
  else if(type==='help'){html=ui.help();title='Como jogar'}
- else if(type==='roomMenu'){html=ui.settings(s,me,code(),slots,mode);title='Opções'}
+ else if(type==='voiceConsent'){
+   title='Conversa por voz'
+   html='<h2 class="menuHead">Conversa por voz</h2><p>Todos que ativarem a voz nesta sala poderão ouvir você, inclusive quem entrar depois.</p><p>Use fones para evitar eco. Toque no microfone para desligar. Ao sair do jogo, o microfone desliga.</p><p><small>Conexão direta entre aparelhos. Os participantes podem ver seu endereço IP. O jogo não grava o áudio.</small></p>'+btn('voiceOn','Ligar microfone','gold','mic')+btn('close','Cancelar','glass')
+ }
+ else if(type==='roomMenu'){html=ui.settings(s,me,code(),slots,mode,zoom);title='Opções'}
  else if(type==='padOptions'){
    title='Direcional'
    const option=(key,values,active)=>'<div class="padChoice" role="group" aria-label="'+(key==='padSize'?'Tamanho':'Posição')+'">'+values.map((label,j)=>btn(key,label,'glass','',j,'aria-pressed="'+(Number(active)===j)+'"')).join('')+'</div>'
    html='<h2>Direcional</h2><h3>Tamanho</h3>'+option('padSize',['Grande','Extra grande'],preferences.large)+'<h3>Posição</h3>'+option('padFixed',['Livre','Fixa'],preferences.fixed)+'<p>'+(preferences.fixed?'Arraste o botão ou segure uma das setas.':'Arraste no canto inferior esquerdo. O controle aparece sob seu dedo.')+'</p>'+btn('close','Pronto','gold','check')
  }
  else if(type==='quality'){
-   const active=box.get('lite')?1:box.get('ultra')?2:0
-   html='<h2>Modo gráfico</h2><p>O Ultra ativa sombras em tempo real e resolução maior. O modo leve economiza bateria com um mapa em 2D.</p>'+[[2,'3D Ultra','sparkles'],[0,'3D automático','orbit'],[1,'Leve','map']].map(([k,label,ic])=>btn('setquality',label,k===active?'gold':'glass',ic,k,'aria-pressed="'+(k===active)+'"')).join('')
+   const active=box.get('lite')?1:!box.get('classic')?3:box.get('ultra')?2:0
+   html=s.angel?'<h2>Anime 2D</h2><p>Thathyany usa o modo Anime. Sua preferência gráfica continua salva para o trio original.</p>':'<h2>Modo gráfico</h2><p>O modo Anime usa desenhos em 2D. Escolha Leve para economizar bateria.</p>'+[[3,'Anime 2D','sparkles'],[2,'3D Ultra','sparkles'],[0,'3D automático','orbit'],[1,'Leve','map']].map(([k,label,ic])=>btn('setquality',label,k===active?'gold':'glass',ic,k,'aria-pressed="'+(k===active)+'"')).join('')
  }else if(type==='manage'){
-   html='<h2>Gerenciar vagas</h2>'+ids.filter(i=>i!==me&&slots[i]).map(i=>btn('confirmRelease','Liberar '+heroes[i].name,'glass','user-minus',i)).join('')
+   html='<h2>Gerenciar vagas</h2>'+ids.filter(i=>i!==me&&slots[i]).map(i=>btn('confirmRelease','Liberar '+member(live,i).name,'glass','user-minus',i)).join('')
  }else if(type==='confirmRelease'){
-   html='<h2>Liberar '+heroes[arg].name+'?</h2><p>O aparelho sai da sala. Um aliado assume até alguém entrar.</p>'+btn('release','Liberar vaga','gold','user-minus',arg)+btn('close','Cancelar','glass')
+   html='<h2>Liberar '+member(live,arg).name+'?</h2><p>O aparelho sai da sala. Um aliado assume até alguém entrar.</p>'+btn('release','Liberar vaga','gold','user-minus',arg)+btn('close','Cancelar','glass')
  }else if(type==='quit'){
    html='<h2>Sair da sala?</h2><p>Se você for o último, a sala será encerrada. Para continuar depois, volte ao início pelo menu.</p>'+btn('leave','Deixar a sala','gold','log-out')+btn('close','Cancelar','glass')
  }else if(type==='replace'){
@@ -507,7 +592,8 @@ function show(type,arg){
  if(!html)return
  resetInput();modal=type;
  dlg.dataset.kind=type
- card.innerHTML=ico('close','Fechar','close')+html
+ card.innerHTML=ico('close','Fechar','close')+(chat.active&&type!=='roomMenu'?airControl():'')+html
+ if(net)chat.paint()
  dlg.setAttribute('aria-label',title||'Opções da partida')
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
@@ -536,6 +622,7 @@ async function use(action,arg){
    await act('vote',{key:arg})
    return
  }
+ if(action==='addIcon'){show('addIcon');return}
  if(action==='story'){beginStory();return}
  if(action==='skipFilm'){endStory();return}
  if(action==='pauseFilm'){pauseStory();return}
@@ -570,12 +657,13 @@ async function use(action,arg){
    try{if(document.fullscreenElement)await document.exitFullscreen();else if(app.requestFullscreen)await app.requestFullscreen();else throw Error()}catch{toast('Gire o aparelho para usar a tela na horizontal.')}
    return
  }
+ if(action==='zoom'){setZoom(arg);return}
  if(action==='padOptions'){show('padOptions');return}
  if(action==='padSize'||action==='padFixed'){
    box.set(action,arg);preferences[action==='padSize'?'large':'fixed']=Boolean(arg)
    control.configure();show('padOptions');return
  }
- if(action==='setquality'){box.set('lite',arg===1);box.set('ultra',arg===2);closeModal();makeWorld(true);return}
+ if(action==='setquality'){box.set('classic',arg===0||arg===2);box.set('lite',arg===1);box.set('ultra',arg===2);closeModal();makeWorld(true);return}
  if(['album','memory','replay','confirmRevisit','confirmAgain'].includes(action)||action==='help'||action==='rank'||action==='roomMenu'||action==='manage'||action==='map'||action==='character'||action==='quit'||action==='confirmRelease'||action==='quality'||action==='shop'){show(action,arg);return}
  if(action==='reconnect'){location.reload();return}
  if(action==='create'){picker('create',1);return}
@@ -594,14 +682,15 @@ async function use(action,arg){
   else frontJoin()
   return
  }
- if(action==='seat'){choice.seat=arg;choice.diff=arg===2?0:1;repaint();return}
+ if(action==='pickAngel'&&choice.unlocked){choice.angel=true;choice.seat=0;choice.diff=1;repaint();return}
+ if(action==='seat'){choice.angel=false;choice.seat=arg;choice.diff=arg===2?0:1;repaint();return}
  if(action==='pick'){await enter();return}
  if(action==='copy'){await copy();return}
  if(action==='start'&&!slots.every(Boolean)){show('allies');return}
  if(action==='start'||action==='startBots'){closeModal();await act('start',{allies:action==='startBots'});return}
  if(action==='saveback'){store();home();return}
  if(action==='release'){await act('release',{seat:arg});closeModal();return}
- if(action==='leave'){await act('leave');return}
+ if(action==='leave'){chat.stop();await act('leave');return}
  if(action==='answer'){
    const right=challenge(live,me).correct===arg
    await act('answer',{choice:arg})
@@ -609,6 +698,15 @@ async function use(action,arg){
    return
  }
  if(action==='buy'){await act('buy',{key:arg});audio.play('item');return}
+ if(action==='replayAngel'&&live?.phase!=='fight'&&live.unlocked.includes(0)){
+   resetInput();closeModal();celebrating=true;cinema(()=>show('memory',0),true);return
+ }
+ if(action==='againAngel'){
+   closeModal()
+   if(mode==='share')me=live.captain
+   await act('again',{angel:true,takeSeat:mode==='solo'})
+   return
+ }
  if(action==='revisit'||action==='again'){
    closeModal()
    if(mode==='share')me=live.captain
@@ -619,14 +717,18 @@ async function use(action,arg){
  if(action==='interact')return interact()
  if(action==='cast'){
    if(!live||!canAct(live,me))return
-   const sk=heroes[me].skills[arg]
-   if(live.mp[me]<sk.cost){toast('Pouco MP. '+heroes[me].skills[0].name+' recupera 14.');return}
+   const sk=member(live,me).skills[arg]
+   if(live.mp[me]<sk.cost){toast('Pouco MP. '+member(live,me).skills[0].name+' recupera 14.');return}
    if(short(live.cooldown[me])>40){toast('Em recarga.',false,670);return}
    resetInput();await act('cast',{key:arg});return
  }
 }
 async function choose(action,key,el){
- if(busy||reveal)return
+ if(action==='mic'&&chat.active){chat.stop('Microfone desligado.');return}
+ if(action==='mic'&&net){show('voiceConsent');return}
+ if(action==='voiceOn'&&net&&modal==='voiceConsent'){closeModal();chat.start(net,me);return}
+ if(action==='skipCrystals'){finishTour();return}
+ if(busy||reveal||tour&&!dlg.open&&!film)return
  audio.enable()
  if(action!=='cast'&&action!=='answer')audio.play('tap')
  const unlock=lock(el)
@@ -650,7 +752,7 @@ dlg.addEventListener('cancel',e=>{e.preventDefault();closeModal()})
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeModal()})
 
 function canMove(){
- if(!castable()||reveal)return false
+ if(celebrating||!castable()||reveal||tour)return false
  return live.phase==='portal'?!live.ready[me]:live.phase==='walk'?!live.solved[me]:canAct(live,me)
 }
 async function interact(){
@@ -660,11 +762,17 @@ async function interact(){
  resetInput()
  if(close.k!==undefined){
    const epoch=live.epoch,k=close.k
+   const side=live.level===1&&designFor(live).spots[k].witness
+   const fresh=side&&!hints(live)[side-1]
    await act('explore',{index:k})
    if(live?.epoch!==epoch||!investigating(live))return
    const pt=designFor(live).spots[k]
    if(pt.kind==='band'&&live.level===5)audio.note(pt.note)
    sequence=[];show('talk',k)
+   if(fresh&&hints(live)[side-1]){
+     card.querySelector('.report')?.classList.add(side===1?'westClue':'eastClue')
+     audio.discovery(side)
+   }
    if(pt.kind==='stage'&&live.quest.found.length===3)previewNotes=performance.now()
  }else if(live.phase==='walk')show('quiz')
  else if(live.phase==='portal')return act('ready')
@@ -674,8 +782,8 @@ async function resolveQuest(k,choice){
  const epoch=live.epoch
  await act('explore',{index:k,choice})
  if(live?.epoch!==epoch)return
- if(live.quest.done){show('discovery');audio.play('gate')}
- else if(live.level===1){show('talk',k);audio.play('no')}
+ if(live.quest.done)return
+ if(live.level===1){show('talk',k);audio.play('no')}
  else {
    closeModal()
    pulse('acquire',encounter(live).tone||'#7affeb','check',objective(live))
@@ -693,6 +801,7 @@ const control=joystick(pad,stage,preferences,()=>{
 })
 const dirs={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}
 window.addEventListener('keydown',e=>{
+ if(celebrating)return
  if(e.altKey||e.metaKey||e.ctrlKey||e.target.tagName==='INPUT')return
  const k=e.key.toLowerCase()
  if(film){
@@ -703,7 +812,11 @@ window.addEventListener('keydown',e=>{
    if(modal==='quiz'&&/^[123]$/.test(k))card.querySelector('[data-do="answer"][data-key="'+(Number(k)-1)+'"]')?.click()
    return
  }
+ if(tour){if(k==='escape'||k===' '){e.preventDefault();finishTour()}return}
  if(!castable()||live.action||reveal)return
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['+','=','-','0'].includes(k)){
+   e.preventDefault();setZoom(k==='0'?0:k==='-'?-10:10);return
+ }
  if('wasd'.split('').includes(k)||dirs[k]){
    e.preventDefault();keys[dirs[k]||k]=1;goal=null;audio.enable();return
  }
@@ -769,7 +882,7 @@ function feedback(){
      if(!cd.hidden)cd.textContent=secs.toFixed(1).replace('.',',')+' s'
    }
    if(canAct(s,me)){
-    if(danger(s,player)){copy='Saia do vermelho!';hot=true}
+    if(danger(s,player)){copy='Vermelho dá dano extra!';hot=true}
     else if(me===1&&s.rage>0)copy='Fúria ×2,4 · '+s.rage
     else if(s.turn===1&&s.level===1)copy='Escolha um poder'
     else if(fightRule(s)==='seal'&&!s.shards.every(Boolean))copy='Selos '+s.shards.filter(Boolean).length+'/3'
@@ -802,8 +915,9 @@ function frameStart(){
  if(!frameId&&!document.hidden)frameId=requestAnimationFrame(loop)
 }
 function paintWorld(dt,arrival=null){
+ if(tour&&dlg.open)return
  const time=clock()
- try{world.draw(live,me,player,dt,goal,arrival,time,reveal?reveal.at(time):null)}catch(e){
+ try{world.draw(live,me,player,dt,goal,arrival,time,reveal?reveal.at(time):null,tour&&!dlg.open&&!film?tourFrame(dt):null,zoom/100)}catch(e){
    if(world instanceof Vista){console.warn(e);return}
    console.warn('Compatibilidade',e.message)
    box.set('lite',true);makeWorld(true);toast('Modo leve ativado.')
@@ -840,6 +954,7 @@ function loop(now){
        el.disabled=!!previewNotes
     })
  }
+ if(tour&&!dlg.open){paintWorld(dt);frameStart();return}
  if(castable())tickMove(dt)
  if(!dlg.open||now-lastPaint>380){
    if(castable())feedback()
@@ -850,7 +965,7 @@ function loop(now){
  frameStart()
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){stopVoice();resetInput();then=0;cancelAnimationFrame(frameId);frameId=0}
+ if(document.hidden){chat.stop();stopVoice();resetInput();then=0;cancelAnimationFrame(frameId);frameId=0}
  else if(live||film){startVoice();net?.watch(80);frameStart()}
 })
 window.addEventListener('resize',()=>{if(film)frameStart()})
@@ -869,9 +984,14 @@ window.addEventListener('online',()=>{
  else if(fromDevice&&!live&&!film&&!dlg.open&&pages.dataset.view==='home')location.reload()
 })
 window.addEventListener('hashchange',fromHash)
+checkOnReturn(()=>!live&&!film&&!dlg.open&&pages.dataset.view==="home")
 if(!offline){
  const pin=new URLSearchParams(location.hash.slice(1)).get('sala')
- if(pin)fromHash();else home()
+ const adding=location.hash==='#instalar'&&canAddIcon()
+ if(pin)fromHash();else {
+   home()
+   if(adding)show('addIcon')
+ }
 }else home()
 $('splash').hidden=true
 if(!offline)prepareInstalled(ok=>{

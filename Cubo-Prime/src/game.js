@@ -1,5 +1,6 @@
+import {member} from './party.js'
 import {forks,crossroads,decision,encounter,extraTraining,fightRule,isBeyond,lastLevel,modelOf,regionOf,sealCounts,outcome} from './saga.js'
-import {ids,heroes,rewards,shop,spawns} from './content.js'
+import {ids,rewards,shop,spawns} from './content.js'
 import {town,crystalPos,spawn,investigating,limitPoint,blocked,designFor,newQuest,reach,investigate} from './cities.js'
 import {aliveAgain,counterReady,restoredLife} from './forms.js'
 import {introLeft} from './encounter.js'
@@ -22,7 +23,7 @@ export function newGame(seed=42,captain=1){
 export const gearReady=(s,i)=>s.completed>=7+rewards.findIndex(r=>r.i===i)
 const recarga=stamina=>Math.max(.85,3.5-.5*stamina)
 export function stats(s,i){
- let p=s.players[i],h=heroes[i],b=Math.floor(Math.min(6,s.completed)/2)
+ let p=s.players[i],h=member(s,i),b=Math.floor(Math.min(6,s.completed)/2)
  const gear=gearReady(s,i),[life,lore,freedom]=sealCounts(s.path),training=extraTraining(s.completed)
  const stamina=1+b+p.perks[3]*.5
  return {hp:h.hp+life*12+training*10+20*b+p.perks[0]*15+(gear?40:0)+(s.blessing?25:0),
@@ -119,14 +120,14 @@ function solve(s,i,slot,now){
  if(s.solved.every(Boolean))inBattle(s,now)
 }
 function validatePower(s,i,k,now){
- const p=s.players[i],st=stats(s,i),skill=heroes[i].skills[k]
+ const p=s.players[i],st=stats(s,i),skill=member(s,i).skills[k]
  check(!taken(s,i),'Aguardando o restante da equipe.')
  check(Number.isInteger(k)&&k>=0&&k<st.skills,'Poder indisponível.')
  check(skill.cost<=s.mp[i],'MP insuficiente. Use o poder básico para recuperar.')
  check(s.cooldown[i]<=now+110||p.bot,'Poder em recarga.')
 }
 function attacking(s,i,k,now){
- const p=s.players[i],st=stats(s,i),skill=heroes[i].skills[k]
+ const p=s.players[i],st=stats(s,i),skill=member(s,i).skills[k]
  s.cooldown[i]=now+Math.round(st.delay*1000)
  s.used[i]=k
  const oldHP=s.hp.slice(),oldMP=s.mp.slice(),charging=skill.rage&&!s.rage
@@ -190,7 +191,7 @@ function victory(s){
 function combo(s,now){
  const all=s.used.every(x=>x!==null),triple=all&&s.used.filter(k=>k>0).length>=2
  if(triple){
-   const n=Math.round(18+4*intensity(s))
+   const n=Math.min(s.bossHp,Math.round(18+4*intensity(s)))
    if(fightRule(s)==='veil')s.veil=true
    s.bossHp=Math.max(0,s.bossHp-n)
    ids.forEach(i=>{s.players[i].combos++})
@@ -230,7 +231,7 @@ function round(s,now){
    if(rule==='drain'&&x)mana(s,i,-8)
    const base=18.5+1.97*n+(s.finalWave?6:0)+s.adds.filter(Boolean).length*3+Math.max(0,t-8)*(isBeyond(s.level)?1.47:2.3)
    const raw=base*(s.awakened?1.13:1)+(x?16+n*1.6:0)-(stats(s,i).def*.72)-s.shield
-   const dmg=Math.max(0,Math.round(raw*(1-.11*Math.min(s.attempt,4))))
+   const dmg=Math.min(s.hp[i],Math.max(0,Math.round(raw*(1-.11*Math.min(s.attempt,4)))))
    if(!x)s.players[i].guarded++
    s.hp[i]=Math.max(0,s.hp[i]-dmg)
    if(s.completed>=7&&s.hp[i]>0)heal(s,i,7)
@@ -247,7 +248,7 @@ function round(s,now){
  telegraph(s)
 }
 export function suggest(s,i){
- const avail=k=>stats(s,i).skills>k&&heroes[i].skills[k].cost<=s.mp[i]
+ const avail=k=>stats(s,i).skills>k&&member(s,i).skills[k].cost<=s.mp[i]
  const hurt=ids.some(j=>s.hp[j]<stats(s,j).hp*.72)
  if(i===0&&hurt)return avail(3)?3:avail(1)?1:0
  if(i===1&&!s.rage&&avail(1)&&s.bossHp>175)return 1
@@ -412,7 +413,16 @@ export function step(s,i,m,now=Date.now()){
  if(type==='again'){
    check(s.phase==='end'&&i===s.captain)
    const players=s.players.map((old,i)=>pilot(i,old.diff,old.bot))
+   const angel=m.angel===true
+   if(angel)check(s.unlocked.includes(0),'Conclua Jardins do céu primeiro.')
    const next=newGame(s.seed+9923,i)
+   if(angel&&m.takeSeat){
+     check(players.filter(p=>!p.bot).length===1)
+     players[i].bot=true
+     players[0].bot=false
+     next.captain=0
+   }
+   next.angel=angel
    Object.assign(s,next,{players,unlocked:s.unlocked,blessing:true,epoch:s.epoch+1})
    beginLevel(s);return
  }
@@ -476,6 +486,8 @@ function startCast(s,actor,key,now,echo=false){
  }
  s.active=actor
  s.action={actor,key,rapid,echo,enraged:actor===3&&s.finalWave,start:now,wind:t.wind,length:t.length,impact:now+t.hit,until:now+t.total,applied:false,
+    recipients:actor===3?ids.filter(i=>s.hp[i]>0&&(!echo||s.used[i]!==null)):[],
+    minions:actor!==3&&member(s,actor).skills[key].area?[0,1].filter(j=>s.adds[j]>0):[],
     id:[s.epoch,s.turn,echo?'echo':actor].join('.'),target:s.pos.map(p=>p.slice()),zones:echo?ids.filter(j=>s.used[j]!==null).map(j=>({x:s.pos[j][0],z:s.pos[j][1],r:1.241})):actor===3?s.hazard.map(p=>({...p})):[]}
 }
 function nextActor(s,now,afterForm=false){

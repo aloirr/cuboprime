@@ -1,9 +1,10 @@
+import {AnimeWorld} from './anime-world.js'
 // A lighter renderer using the same coordinates, rules and abilities for browsers without WebGL.
-import {town,crystalPos,investigating,designFor,blocks} from '../src/cities.js'
+import {town,crystalPos,investigating,designFor,blocks,shopLabel,besideLeader} from '../src/cities.js'
 import {skyImage,skyIndex,atmosphere} from './tempest.js'
 import {pointColor,symbol} from './guide.js'
 import {modelOf,encounter,terrainOf} from '../src/saga.js'
-import {formOf,transforming} from '../src/forms.js'
+import {formOf,transforming,collapse} from '../src/forms.js'
 import {critical,clamp,gearReady} from '../src/game.js'
 import {shotTime,castColor} from '../src/magic.js'
 import {ids,heroes} from '../src/content.js'
@@ -79,7 +80,7 @@ function invocation(c,s,clock,W,H,u,loc,atlas){
    disc(c,0,0,r*.781,color+'39',color,2.1)
    c.restore()
  }
- const targets=foe?s.action.zones.map(z=>loc([z.x,z.z])):[toward]
+ const targets=foe?(s.action.recipients||ids).map(i=>loc(s.action.target[i])):[toward,...(s.action.minions||[]).map(j=>loc([j?5.1:-5.1,-4.43]))]
  if(!foe&&i===0&&[1,2,3].includes(k)){
    s.action.target.forEach(p=>{
      const [x,y]=loc(p)
@@ -124,7 +125,8 @@ function invocation(c,s,clock,W,H,u,loc,atlas){
  c.restore()
 }
 export class Vista{
- constructor(canvas){
+ constructor(canvas,anime=false){
+  if(anime)this.anime=new AnimeWorld()
   this.canvas=canvas;this.ctx=canvas.getContext('2d')
   this.portraits=art('/avatares.webp');this.city=art('/reinos.webp')
   this.villains=art('/guardioes.webp');this.scene=true
@@ -137,7 +139,7 @@ export class Vista{
   const b=this.canvas.getBoundingClientRect()
   return [(x-b.x-this.ox)/this.u,(y-b.y-this.oy)/this.v]
  }
- draw(s,i,pos,dt,goal,arrival=null,now=Date.now(),entry=null){
+ draw(s,i,pos,dt,goal,arrival=null,now=Date.now(),entry=null,tour=null,zoom=1){
   const el=this.canvas,c=this.ctx
   const W=el.clientWidth,H=el.clientHeight,px=Math.min(devicePixelRatio,1.6)
   if(!W||!H||!c)return
@@ -146,9 +148,15 @@ export class Vista{
   const t=performance.now()/1000,walk=['walk','portal'].includes(s.phase),fight=!walk
   const image=fight?skyImage():this.city,city=town(s),greet=arrival!==null
   if(greet)pos=[0,12.06+6.01*Math.min(1,arrival/3.45)]
-  const u=this.u=city?Math.min(W*.036,H*.045):Math.min(W*.059,H*.066),v=this.v=city?u*.798:Math.min(H*.036,u*.9)
-  const ox=this.ox=W*.5-(city?pos[0]*u:0),oy=this.oy=city?H*.526-pos[1]*v:H*(fight?.54:.48)
+  const pan=tour?.pan||0
+  const scale=tour||greet||entry!=null||s.action?1:zoom
+ const u=this.u=scale*(city?(this.anime?Math.min(W*.05,H*.061):Math.min(W*.036,H*.045))*(1+pan*(tour?.solo?1.8:.89)):Math.min(W*.059,H*.066))
+ const v=this.v=city?u*.798:Math.min(H*.036*scale,u*.9)
+  const ox=this.ox=W*.5-(city?(pos[0]*(1-pan)+(tour?.x||0)*pan)*u:0),oy=this.oy=city?H*.526-(pos[1]+((tour?.z??pos[1])-pos[1])*pan)*v:H*(fight?.54:.48)
   c.fillStyle=shade[Math.floor((s.level-1)/2)%4];c.fillRect(0,0,W,H)
+  const loc=p=>[ox+u*p[0],oy+v*p[1]]
+  const anime=this.anime?.background(c,s,city,W,H,ox,oy,u,v,t,loc,this.city,tour)
+  if(!anime){
   if(image.naturalWidth>0){
     c.globalAlpha=fight?.95:.6
     const frame=skyIndex(terrainOf(s)),w=image.naturalWidth/2,h=image.naturalHeight/2
@@ -167,10 +175,11 @@ export class Vista{
   if(!city)for(let j=0;j<6;j++){
    c.beginPath();c.ellipse(ox,oy,u*(1.3+j*1.33),v*(1.43+j*1.39),0,0,Math.PI*2);c.stroke()
   }
-  const loc=p=>[ox+u*p[0],oy+v*p[1]]
+  }
+  const height=city?u*3.71:Math.min(W*.165,H*.228)*scale
   const R=Math.min(29,Math.max(15,u*.8)),a=this.portraits
   const text=(label,x,y,tint)=>{c.fillStyle=tint;c.font='800 '+Math.max(13,R*.726)+'px Body';c.textAlign='center';c.shadowColor='#101729';c.shadowBlur=5;c.fillText(label,x,y);c.shadowBlur=0}
-  if(city){
+  if(city&&!anime){
     c.save();c.translate(ox,oy);c.scale(u,v)
     c.fillStyle=['#714339c9','#365a7ecc','#37224ecc'][city-1];c.fillRect(-24,-26,48,51)
     c.strokeStyle='#e9e3f42e';c.lineWidth=.048
@@ -192,51 +201,86 @@ export class Vista{
       }
       disc(c,x,y,.842*u,seen?'#243045':'#0e1739',col,3)
       text(symbol(p),x,y+5,col)
-      text(p.name,x,y-u-4,seen?'#d1dae5':'#ffe0ad')
+      text(s.level===2?shopLabel(p):p.name,x,y-u-4,seen?'#d1dae5':'#ffe0ad')
     }
   }
   if(fight){
     if(transforming(s)){
      const {charge,hit}=shotTime(s.action,now)
-     const scale=clamp(hit/.48,0,1),r=Math.min(W,H)*.28
+     const scale=clamp(hit/.7,0,1),r=Math.min(W,H)*.28
+     if(anime){
+       c.fillStyle='#130e37a6';c.fillRect(0,0,W,H)
+       this.anime.creature(c,s,W*.5,H*.5,r*1.93,t,now)
+       return
+     }
      c.fillStyle='rgba(6,5,30,'+(.44+.325*charge*(1-scale))+')';c.fillRect(0,0,W,H)
      const size=r*(.93-.41*charge+.525*scale)
-     guardian(c,this.villains,s,W*.5,H*.5,size,t,scale)
+     c.save();c.translate(W*.5,H*.5+collapse(hit)*r*.8);c.rotate(-collapse(hit)*1.02)
+     guardian(c,this.villains,s,0,0,size,t,scale);c.restore()
      disc(c,W*.5,H*.5,r*(.42+1.61*scale),'#0000',formOf(s).color,2)
      return
     }
-    if(entry==null)for(const z of s.hazard){
+    if(entry==null&&!s.action?.applied)for(const z of s.hazard){
      const [x,y]=loc([z.x,z.z])
      c.beginPath();c.ellipse(x,y,u*z.r,v*z.r,0,0,Math.PI*2)
      c.fillStyle='#ff215845';c.fill();c.strokeStyle='#ff8793';c.lineWidth=2;c.stroke()
     }
     const [bx,by]=loc([0,-6.76])
-    if(entry!=null){
+    if(anime){
+      const focus=entry==null?0:clamp(1-(entry-.59)/.36)
+      this.anime.creature(c,s,bx+(W*.5-bx)*focus,by+(H*.48-by)*focus,height*(1.72+1.36*focus),t,now)
+      if(focus>.3)return
+    }else if(entry!=null){
       const h=1-Math.min(1,Math.max(0,(entry-.63)/.32)),slim=W/H<1.13
       const targetX=slim?W*.5:W*.703,targetY=slim?H*.405:H*.495
       const bw=Math.min(slim?W*.47:W*.247,H*.411)
       if(this.villains.naturalHeight)portrait(c,this.villains,3,modelOf(s),bx+(targetX-bx)*h,by+(targetY-by)*h,2.478*R*(1-h)+bw*h)
       if(h>.211)return
     }
-    if(this.villains.naturalHeight){if(entry==null)guardian(c,this.villains,s,bx,by,2.478*R,t)}
-    else disc(c,bx,by,1.31*R,'#271037','#ffc3e9',2.5)
-    for(let j=0;j<2;j++)if(s.adds[j])disc(c,bx+(j?1:-1)*4.6*u,by+v*1.8,.54*R,'#442752','#ef84ff',3)
+    if(!anime&&this.villains.naturalHeight){if(entry==null)guardian(c,this.villains,s,bx,by,2.478*R,t)}
+    else if(!anime)disc(c,bx,by,1.31*R,'#271037','#ffc3e9',2.5)
+    for(let j=0;j<2;j++)if(s.adds[j])disc(c,...loc([j?5.1:-5.1,-4.43]),.54*R,'#442752','#ef84ff',3)
   }else if(s.phase==='portal'){
     disc(c,...loc([0,-4]),R*1.66,'#5631d8','#75fff8',4)
     text('✦',ox,oy-4*v+6,'white')
   }else if(!investigating(s))for(let j of ids){
    if(s.solved[j])continue
    const [x,y]=loc(crystalPos(s,j))
-   c.save();c.translate(x,y+2*Math.sin(3*t));c.rotate(Math.PI/4)
+   const rise=tour?.rises[j]??1
+   if(!rise)continue
+   if(anime){
+     const h=(tour?R*1.84:R*1.77)*rise
+     c.save();c.translate(x,y+Math.sin(3*t+j)*3+(1-rise)*R)
+     c.shadowColor=heroes[j].color;c.shadowBlur=21
+     const fragment=(points,color)=>{
+       c.beginPath();for(const [a,b] of points)c.lineTo(h*a,h*b)
+       c.closePath();c.fillStyle=color;c.fill();c.strokeStyle='#ffffffb0';c.lineWidth=1.2;c.stroke()
+     }
+     fragment([[0,-1],[.52,-.1],[0,1],[-.52,-.1]],heroes[j].color)
+     fragment([[0,-1],[-.52,-.1],[-.16,-.1]],'#ffffffc0')
+     fragment([[-.16,-.1],[.52,-.1],[0,1]],'#27196585')
+     for(let l=0;l<12;l++){
+       const a=t+l*2.4,d=h*(1.17+.36*Math.sin(t*1.6+l))
+       disc(c,d*Math.cos(a),d*Math.sin(a),1.8+1.34*Math.sin(l+5*t),'#fff')
+     }
+     c.restore();continue
+   }
+   if(rise<1)disc(c,x,y,R*(.6+1.4*rise),'transparent',heroes[j].color,3*Math.sin(Math.PI*rise))
+   c.save();c.translate(x,y+2*Math.sin(3*t)+R*(1-rise));c.scale(rise,rise);c.rotate(Math.PI/4+Math.PI*(1-rise))
    c.fillStyle=heroes[j].color;c.shadowColor=heroes[j].color;c.shadowBlur=18
    c.fillRect(-R*.47,-R*.47,R*.94,R*.94);c.restore()
-   if(i===j)text('▼',x,y-R-7,'#ffe79a')
+   if(i===j&&rise===1)text('▼',x,y-R-7,'#ffe79a')
   }
   if(goal){
    disc(c,...loc(goal),5,'#ffd58155','#ffe582',1.4)
   }
   for(const j of [...ids.filter(j=>j!==i),i]){
-    const [x,y]=loc(greet?[(j-1)*2.27,20+Math.max(0,4-arrival*1.354)]:j===i?pos:city&&s.players[j].bot?[pos[0]+((j+3-i)%3===1?-2:2),pos[1]+.66]:s.pos[j]),r=R*(j===i?1:.81)
+    const pt=greet?[(j-1)*2.27,20+Math.max(0,4-arrival*1.354)]:j===i?pos:city&&s.players[j].bot?besideLeader(s,pos,(j+3-i)%3===1?-1:1):s.pos[j]
+    const [x,y]=loc(pt),r=R*(j===i?1:.81)
+    if(anime){
+      this.anime.hero(c,s,j,x,y,height*[.94,1,.84][j],j===i,now,walk,pt[0]*u,pt[1]*v)
+      continue
+    }
     c.save()
     const hit=fight&&s.action?.actor===3&&s.action.applied&&s.events.at(-1)?.harm?.[j]
     const low=fight&&critical(s,j)&&s.action?.actor!==j
@@ -251,6 +295,7 @@ export class Vista{
     if(recoil)disc(c,x,y,r,'rgba(255,59,42,'+.55*recoil+')')
     c.restore()
   }
-  if(fight&&s.action)invocation(c,s,now,W,H,u,loc,s.action.actor===3?this.villains:this.portraits)
+  if(fight&&s.action&&anime)this.anime.cast(c,s,now,loc,height)
+  else if(fight&&s.action)invocation(c,s,now,W,H,u,loc,s.action.actor===3?this.villains:this.portraits)
  }
 }

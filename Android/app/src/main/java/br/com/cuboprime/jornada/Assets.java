@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /** Política de leitura local e de acesso à sala. Não recebe caminhos do sistema de arquivos. */
 final class Assets {
-    static final String HOST = "cubo-prime.sweetpesto.chatgpt.site";
+    static final String HOST = "cuboprime.macuxifdv.com.br";
     static final String START = "https://" + HOST + "/";
     private static final Pattern NAME = Pattern.compile("/(?:musica/)?[a-z0-9_-]+\\.[a-z0-9]+");
     private static final Pattern RANGE = Pattern.compile("bytes=(\\d*)-(\\d*)", Pattern.CASE_INSENSITIVE);

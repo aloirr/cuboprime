@@ -145,3 +145,19 @@ test('Cada saudação inclui a cidade, os dois chefes e o passo inicial com temp
    }
  })
 })
+
+test('Cesta permite corrigir a escolha mais cara sem perder a reserva',()=>{
+ for(let seed=0;seed<24;seed++){
+   const s=game(seed,2),d=designFor(s)
+   const [cheap,expensive]=d.spots.map((p,i)=>i).filter(i=>d.spots[i].item===d.list[0]).sort((a,b)=>d.spots[a].price-d.spots[b].price)
+   for(const index of [expensive,cheap]){
+     if(index===cheap)assert.match(dialogue(s,index)[1],/Trocar/)
+     doIt(s,{index,pos:d.spots[index].pos,choice:true})
+     assert.equal(s.quest.basket.length,1)
+     assert.equal(basketCost(s),d.spots[index].price)
+     assert.match(journal(s)[1],new RegExp('Saldo da feira · '+(d.budget-basketCost(s))))
+   }
+   for(const m of itinerary(s))if(m.index!==cheap)doIt(s,m)
+   assert.equal(s.quest.done,true)
+ }
+})
