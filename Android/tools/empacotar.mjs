@@ -26,24 +26,13 @@ try{
  main=replace(main,/ if\(action==='full'\)\{[\s\S]*?\n \}\n/,'')
  main=replace(main,"document.documentElement.hasAttribute('data-cp-cached')","navigator.onLine===false")
  main=replace(main,"if(location.hash&&!fromDevice)","if(location.hash)")
- // Um blob local permite a exibição do vídeo em WebViews que abrem mídia fora da navegação.
- main=replace(main,"vid.src='/vitoria.mp4'\n vid.play().catch(()=>{vid.controls=true})",`fetch('/vitoria.mp4').then(res=>{
-   if(!res.ok)throw Error()
-   return res.blob()
- }).then(movie=>{
-   if(!wrap.isConnected)return
-   vid.src=URL.createObjectURL(movie)
-   vid.play().catch(()=>{vid.controls=true})
- }).catch(()=>{if(wrap.isConnected)finish()})`)
- main=replace(main,"if(item){item.querySelector('video')?.pause();item.remove()}",`if(item){
-   const movie=item.querySelector('video')
-   movie?.pause()
-   if(movie?.src.startsWith('blob:'))URL.revokeObjectURL(movie.src)
-   item.remove()
- }`)
+ // O cliente usa a mesma mídia local no Safari e no WebView.
+ assert.ok(main.includes('playMovie(vid,source,play,finish)'))
  writeFileSync(join(staging,'client/main.js'),main+'\n'+local('tools/integracao.js'))
- // No retrato, o painel transparente do título cobre a área dos botões de som, prólogo e ajuda.
- writeFileSync(join(staging,'client/styles.css'),text('client/styles.css')+'\n\n.homeTools{z-index:2}\n')
+ // O WebView já abre em tela cheia. Com quatro opções, use duas linhas.
+ writeFileSync(join(staging,'client/stage.css'),replace(text('client/stage.css'),
+   '#card .opts [data-do=padOptions]{grid-column:1/-1}',
+   '#card .opts [data-do=padOptions]:nth-child(odd){grid-column:1/-1}'))
  const ui=replace(text('client/ui.js'),"\${btn('full','Tela cheia','glass','maximize')}",'')
  writeFileSync(join(staging,'client/ui.js'),ui)
  execFileSync(process.execPath,['tools/build.mjs'],{cwd:staging,stdio:'inherit'})
@@ -64,7 +53,7 @@ try{
  }
  writeFileSync(join(destination,'compatibilidade.js'),local('tools/compatibilidade.js'))
  assert.ok(existsSync(join(destination,'musica/umbra.mp3')))
- assert.ok(existsSync(join(destination,'vitoria.mp4')))
+ for(const name of ['vitoria.mp4','jardins.mp4','elenco.webp','moradores.webp','thathyany.webp','reencontro.webp'])assert.ok(existsSync(join(destination,name)),name)
  mkdirSync(out,{recursive:true})
  const permitidos=new Set(readdirSync(destination,{recursive:true}))
  for(const entrada of readdirSync(out,{recursive:true,withFileTypes:true})){

@@ -1,6 +1,6 @@
 const {assert,chromium,host,intercept,executablePath}=require('./cliente.cjs')
 if (!process.argv.includes('--sala-temporaria')) throw Error('Use --sala-temporaria para fazer o teste no servidor do jogo.')
-const address="https://cubo-prime.sweetpesto.chatgpt.site/api/room"
+const address="https://cuboprime.macuxifdv.com.br/api/room"
 const {randomBytes}=require('node:crypto')
 const keys=[]
 const entered=new Set()

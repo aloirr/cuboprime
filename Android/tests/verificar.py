@@ -21,7 +21,7 @@ with zipfile.ZipFile(apk) as z:
     assert set(k for k in z.namelist() if k.startswith('assets/')) == {'assets/www/'+p for p in files}
     assert not any(p.endswith(('.p12','.jks','.pem','.key','.env','.java','.ts','.map','.tar','.zip')) for p in z.namelist())
     assert len([p for p in files if p.endswith('.mp3')]) == 16
-    assert 'vitoria.mp4' in files
+    assert {'vitoria.mp4','jardins.mp4','thathyany.webp','reencontro.webp','elenco.webp','moradores.webp'}.issubset(files)
     for path in files:
         item = 'assets/www/'+path
         assert (web/path).read_bytes() == z.read(item)
@@ -55,9 +55,12 @@ assert manifest.find('application').get(android+'usesCleartextTraffic')=='false'
 assert manifest.find('application').get(android+'allowBackup')=='false'
 assert "minSdkVersion:'26'" in info and "targetSdkVersion:'36'" in info
 assert "launchable-activity: name='br.com.cuboprime.jornada.JornadaActivity'" in info
-assert re.findall(r"uses-permission: name='([^']+)'",info)==['android.permission.INTERNET']
+assert re.findall(r"uses-permission: name='([^']+)'",info)==[
+    'android.permission.INTERNET','android.permission.RECORD_AUDIO','android.permission.MODIFY_AUDIO_SETTINGS']
+assert any(x.get(android+'name')=='android.hardware.microphone' and x.get(android+'required')=='false' for x in manifest.findall('uses-feature'))
+assert b'getUserMedia' in js and b'RTCPeerConnection' in js and b'cuboEncerrarVoz' in js
 assert 'application-debuggable' not in info
-print('Assinaturas v2 e v3, alinhamento e manifesto conferidos. Permissão única de internet.')
+print('Assinaturas v2 e v3, alinhamento e manifesto conferidos. Permissões conferidas para internet, microfone e áudio.')
 digest = sha256(apk.read_bytes()).hexdigest()
 if args.oficial:
     versao = manifest.get(android+'versionName')

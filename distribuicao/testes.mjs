@@ -29,7 +29,7 @@ test('Recusa outro instalador mesmo se tiver o tamanho esperado', () => {
 
 if (process.env.CUBO_APK) {
   test('Confere os dois arquivos e monta o comando de envio sem realizar publicação', () => {
-    const local = join('pagina/com-apk/dist', caminho)
+    const local = join(process.env.CUBO_DESTINO || 'pagina/com-apk/dist', caminho)
     const comandos = []
     assert.ok(readFileSync(local).equals(readFileSync(process.env.CUBO_APK)))
     anexar(local, ambiente, (programa, args, opcoes) => {

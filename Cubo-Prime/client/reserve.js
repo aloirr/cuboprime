@@ -3,7 +3,7 @@ import {byteRange} from '../src/media.js'
 // Every key comes from the build. Nothing from a room, an invitation or an
 // arbitrary request is ever inserted into Cache Storage.
 const storage='cubo-prime-public-v1'
-export function reserve(scope,files){
+export function reserve(scope,files,root='/'){
  const offlineWindows=new Set()
  const origin=scope.location.origin
  const key=path=>origin+'/.cp/'+files[path]
@@ -44,7 +44,7 @@ export function reserve(scope,files){
   if(!hit)return null
   const headers=new Headers(hit.headers)
   if(request.method==='HEAD')return new Response(null,{headers})
-  if(path==='/'){
+  if(path===root){
    const html=(await hit.text()).replace('<html ','<html data-cp-cached ')
    headers.delete('Content-Length')
    headers.set('Cache-Control','no-store')
@@ -60,7 +60,7 @@ export function reserve(scope,files){
  }
  async function respond(event,path){
   const {request,clientId,resultingClientId}=event
-  const home=path==='/'&&request.method==='GET'
+  const home=path===root&&request.method==='GET'
   if(!home&&offlineWindows.has(clientId)){
    const hit=await fromDevice(path,request)
    if(hit)return hit
@@ -69,7 +69,7 @@ export function reserve(scope,files){
   const controller=new AbortController()
   const timeout=setTimeout(()=>controller.abort(),home?4500:12000)
   try{
-    response=await scope.fetch(request,{signal:controller.signal,redirect:'error'})
+    response=await scope.fetch(request,{signal:controller.signal,redirect:'error',...(home?{cache:'no-store'}:{})})
     if(response.status<500)return response
   }catch(e){error=e}
   finally{clearTimeout(timeout)}
@@ -92,7 +92,7 @@ export function reserve(scope,files){
   if(req.method!=='GET'&&req.method!=='HEAD')return
   const url=new URL(req.url)
   if(url.origin!==origin||url.search)return
-  const path=url.pathname==='/index.html'?'/':url.pathname
+  const path=url.pathname===root+'index.html'?root:url.pathname
   if(Object.hasOwn(files,path))event.respondWith(respond(event,path))
  })
 }

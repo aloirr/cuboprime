@@ -39,7 +39,7 @@ export default {
      'Content-Type':mime,
      'Referrer-Policy':'no-referrer',
      'X-Content-Type-Options':'nosniff',
-     'Cache-Control':mime.startsWith('text/')?'no-cache':'private, max-age=86400',
+     'Cache-Control':mime.startsWith('text/')?'no-store':'private, max-age=86400',
      'X-Robots-Tag':'noindex, nofollow, noarchive'
    }})
  }

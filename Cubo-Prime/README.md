@@ -2,7 +2,7 @@
 
 RPG cooperativo em português para três pessoas. A Jornada Heroica tem 30 fases, seis escolhas e sete finais. Gustavo, Alexandre e Samuel atravessam as ilhas para descobrir por que o sino não chega à próxima manhã.
 
-[Abra o jogo no navegador](https://cubo-prime.sweetpesto.chatgpt.site/). Para jogar em três aparelhos, toque em **Criar sala**, escolha um herói e compartilhe o convite ou o código. Com o trio conectado, o líder toca em **Começar aventura**. Volte no mesmo navegador para retomar. A sala expira após sete dias sem alterações ou quando todos saírem.
+[Abra o jogo no navegador](https://cuboprime.macuxifdv.com.br/online/). Para jogar em três aparelhos, toque em **Criar sala**, escolha um herói e compartilhe o convite ou o código. Com o trio conectado, o líder toca em **Começar aventura**. Volte no mesmo navegador para retomar. A sala expira após sete dias sem alterações ou quando todos saírem.
 
 ## Acesso no iPhone
 
@@ -10,7 +10,7 @@ Abra o endereço diretamente no Safari e use **Compartilhar → Adicionar à Tel
 
 Use sempre o mesmo ícone para retomar. O Safari e a Tela de Início podem guardar partidas separadas. Sem rede, jogue sozinho com aliados ou reveze no mesmo aparelho. **Reconectar** tenta abrir a versão online, necessária para a sala em três aparelhos. O navegador pode remover os dados locais para recuperar espaço.
 
-Se o Safari mostrar um aviso de certificado, interrompa o acesso. Um aviso exibido pelo app do ChatGPT exige verificar o aplicativo e a rede separadamente. Consulte a [orientação de rede da OpenAI](https://help.openai.com/pt-br/articles/9247338).
+Se o Safari mostrar um aviso de certificado, interrompa o acesso. Confira o endereço e a rede antes de continuar.
 
 ## Da abertura até o castelo
 
@@ -56,11 +56,11 @@ Os três cristais abrem a batalha. Um corte atravessa a cena e os fragmentos rev
 6. Cada chefe ganha uma segunda forma na primeira vez em que a vida dele se esgota. Recupera metade da vida máxima da tentativa, ganha força e passa a executar a ação em 1,59 segundo. Em rodadas alternadas, ele também contra-ataca os dois primeiros heróis depois que ambos jogarem. A barreira bloqueia esse contra-ataque e a vez do terceiro herói continua garantida.
 7. O grupo desbloqueia magias e atributos nas cidades. Os três primeiros andares liberam os conjuntos de Samuel, Gustavo e Alexandre, nessa ordem. O quarto andar guarda a primeira forma de Umbra. Os capítulos seguintes acrescentam treino, créditos e os sinais das rotas.
 
-Em **Neste aparelho**, jogue com dois aliados automáticos ou reveze os três heróis. O HTML autônomo oferece os modos locais. Em **Opções → Modo gráfico**, escolha 3D automático, 3D Ultra com sombras ou Leve com o mapa em 2D.
+Em **Neste aparelho**, jogue com dois aliados automáticos ou reveze os três heróis. O HTML autônomo oferece os modos locais. O modo padrão é Anime 2D. Para mudar o visual, abra as opções gráficas. Complete o primeiro final para liberar Thathyany nas próximas campanhas.
 
 ## Projeto e verificação
 
-Use Node 24 e npm. No diretório do projeto, execute `npm ci`, `npm test`, `node tools/corretor-redundancias.cjs`, `npm run build` e `npm run dev`. O servidor de desenvolvimento usa SQLite e a publicação usa o vínculo D1 DB com as migrações Drizzle. A compilação gera o servidor em `dist/server/index.js` e a versão local em `.build/Cubo-Prime.html`. O cliente usa Three.js, WebGL e Web Audio. Consulte os créditos de [narração](licenses/narracao.txt) e [música](licenses/musica.txt).
+Use Node 24 e npm. No diretório do projeto, execute `npm ci`, `npm test`, `node tools/corretor-redundancias.cjs`, `npm run build` e `npm run dev`. Os servidores de desenvolvimento e da VM usam SQLite. A implantação anterior usa D1 com o mesmo esquema. A compilação gera o servidor em `dist/server/index.js` e a versão local em `.build/Cubo-Prime.html`. O cliente usa Three.js, WebGL e Web Audio. Consulte os créditos de [narração](licenses/narracao.txt) e [música](licenses/musica.txt).
 
 As escolhas e os desfechos ficam em `src/saga.js`. A lógica de investigação está em `src/cities.js` e `src/trails.js`. Os desafios dos cristais ficam em `src/questions.js` e `src/lessons.js`. As estatísticas, a ordem e o único ponto de aplicação de dano estão em `src/game.js`. Os tempos de conjuração e impacto são compartilhados entre o servidor e o cliente em `src/magic.js`. A entrada usa o instante compartilhado de `src/encounter.js`. As segundas formas ficam em `src/forms.js`. Os gestos, partículas, transformações e movimentos de câmera estão nos módulos de `client/`.
 

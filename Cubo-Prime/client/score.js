@@ -10,7 +10,7 @@ const battle=id=>id==='batalha'||id==='umbra'
 export const battleFor=s=>modelOf(s)===10?'umbra':'batalha'
 export function musicFor(s,previous){
  const {phase}=s
- const id=phase==='fight'?battleFor(s):phase==='walk'?towns[regionOf(s)]:
+ const id=phase==='fight'||phase==='walk'&&s.quest?.done?battleFor(s):phase==='walk'?towns[regionOf(s)]:
    phase==='reward'||phase==='choice'?'conves':phase==='end'?'amanha':
    phase==='lost'||phase==='portal'?'castelo':'alvorada'
  const accent=previous?.phase!=='fight'?null:phase==='lost'?'queda':

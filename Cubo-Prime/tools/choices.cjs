@@ -27,8 +27,7 @@ async function run(){
     p.setDefaultTimeout(8500)
     await p.evaluate(initTest,{s,mode:'share',i:1})
     await p.evaluate(()=>localStorage.setItem('cp_silent','true'))
-    // O documento offline com áudio embutido tem mais de 30 MB.
-    await p.setContent(html,{timeout:45000})
+    await p.setContent(html,{timeout:30000})
     await tap(p,'continue')
     await p.evaluate(()=>window.advance(72))
     return p

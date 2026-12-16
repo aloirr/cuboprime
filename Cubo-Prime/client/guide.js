@@ -1,4 +1,4 @@
-import {town,crystalPos,investigating,designFor,reach,blocks,landmarks,lightColors} from '../src/cities.js'
+import {town,crystalPos,investigating,designFor,reach,blocks,landmarks,lightColors,goods,shopLabel} from '../src/cities.js'
 import {dist} from '../src/game.js'
 import {heroes,ids} from '../src/content.js'
 
@@ -12,7 +12,7 @@ export function nearby(s,i,pos){
    if(d>closest)return
    closest=d
    const [title,icon]=({relic:['Examinar','sparkles'],water:['Fonte','droplet'],stage:['Tocar','music'],light:['Misturar','sun'],band:['Ouvir','music']})[pt.kind]||['Falar','user-round']
-   object={title,icon,name:pt.name,k}
+   object={title,icon,name:s.level===2?shopLabel(pt):pt.name,k}
  })
  return object
 }
@@ -37,6 +37,13 @@ export function plan(s,i,pos,big=false){
    const good=q.basket.includes(k)||(pt.kind==='visitor'&&q.found.includes(k))||(pt.index!=null&&q.found.includes(pt.index)&&(pt.kind!=='band'||s.level===5))
    const unknown=pt.kind==='visitor'&&!seen
    const col=good?'#53ffbd':unknown?'#fff3cc':seen&&pt.kind!=='visitor'?'#a0abc2':pointColor(pt)
+   if(s.level===2){
+    if(!map.list.includes(pt.item))return
+    if(big){
+      result+='<g class="offer">'+details(x,z-.55,goods[pt.item],good?'#53ffbd':pointColor(pt),2.05)+details(x,z+1.69,(good?'✓ ':'')+pt.price+' moedas',good?'#53ffbd':'#ffe298',1.85)+'</g>'
+      return
+    }
+   }
    if(big){
     result+=details(x,z,good?'✓':q.failed.includes(k)?'×':unknown?'?':symbol(pt),col,3.678)
     if(!unknown)result+=details(x,z+2.35,pt.name,col,1.931)

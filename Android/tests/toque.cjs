@@ -5,7 +5,7 @@ async function run(){
  const b=await chromium.launch({executablePath,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--mute-audio']})
  let p
  try{
- for(const [w,h,lite] of [[393,852,false],[780,360,true],[320,568,true]]){
+ for(const [w,h,lite,classic] of [[393,852,false],[780,360,true],[320,568,true],[844,390,false,true]]){
   const log=[],webErrors=[],loaded=new Set()
   const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,locale:'pt-BR',deviceScaleFactor:1})
   await ctx.route('**/*',intercept);p=await ctx.newPage()
@@ -14,6 +14,7 @@ async function run(){
   p.on('console',m=>{if(['error','warning'].includes(m.type()))log.push(m.text().slice(0,160))})
   p.on('response',r=>loaded.add(new URL(r.url()).pathname))
   if(lite)await p.addInitScript(()=>localStorage.setItem('cp_lite','true'))
+  if(classic)await p.addInitScript(()=>localStorage.setItem('cp_classic','true'))
   const action=key=>p.locator('[data-do="'+key+'"]:visible').first()
   const tap=key=>action(key).tap()
   const back=()=>p.evaluate(()=>window.cuboVoltar())
@@ -48,6 +49,10 @@ async function run(){
   await p.waitForTimeout(550)
   await shot('rua')
   const mode=await p.evaluate(()=>document.getElementById('play').getContext('2d')?'2D':'3D')
+  if(!lite&&!classic){
+    assert.equal(mode,'2D')
+    assert.ok(loaded.has('/elenco.webp')&&loaded.has('/moradores.webp'))
+  }
   const at=await current(p,1)
   const pad=await p.locator('#pad').boundingBox()
   assert.ok(pad.width>=108)

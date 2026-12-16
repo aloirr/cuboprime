@@ -74,7 +74,11 @@ async function run(b,html,level,mute,side=0){
    await at(a.impact+6)
    await at(a.impact+311)
    if(a.actor===3){
-     const hit=(await read()).events.at(-1).harm[1]
+     const harm=(await read()).events.at(-1).harm
+     assert.equal(await p.locator('.pop[data-wounded]').count(),harm.filter(Boolean).length)
+     assert.equal(a.recipients.length,a.echo?2:3)
+     if(level===1&&!a.echo)await p.screenshot({path:'/tmp/area-cp.png'})
+     const hit=harm[1]
      const pop=p.locator('.pop[data-wounded="1"]')
      assert.equal(await pop.count(),hit?1:0)
      if(hit){

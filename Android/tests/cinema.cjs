@@ -35,7 +35,7 @@ function fixture(level,side=0){
    p.on('pageerror',e=>errors.push(e.message.slice(0,125)))
    p.on('response',r=>{const n=new URL(r.url()).pathname;if(n.includes('musica'))audio.add(n)})
    await p.route('**/*',intercept)
-   await p.addInitScript(({save,full})=>{localStorage.setItem('cp_local',JSON.stringify(save));localStorage.setItem('cp_lite',String(!full))},{save,full})
+   await p.addInitScript(({save,full})=>{localStorage.setItem('cp_local',JSON.stringify(save));localStorage.setItem('cp_lite','false');localStorage.setItem('cp_classic',String(full))},{save,full})
    await p.goto(host)
    await p.locator('[data-do=continue]').first().tap()
    await p.locator('[data-do=cast]').first().waitFor()
@@ -49,7 +49,7 @@ function fixture(level,side=0){
     const v=document.querySelector('#celebrate video')
     return {local:v.src.startsWith('blob:'),w:v.videoWidth,h:v.videoHeight,state:JSON.parse(localStorage.getItem('cp_local')).s.phase}
    })
-   assert.equal(success.local,true);assert.equal(success.w,768)
+   assert.equal(success.local,true);assert.equal(success.w,1280);assert.equal(success.h,720)
    await p.waitForTimeout(1000)
    await p.screenshot({path:prefix+'vitoria-'+level+'.jpg',quality:93,type:'jpeg'})
    await p.waitForFunction(()=>!document.querySelector('#celebrate'))
@@ -59,7 +59,7 @@ function fixture(level,side=0){
    assert.ok(list.includes(level===30?'/musica/umbra.mp3':'/musica/batalha.mp3'))
    assert.ok(list.includes('/musica/triunfo.mp3'))
    assert.deepEqual(errors,[])
-   console.log(three?'3D':'Leve','Fase',level,'vídeo local',success,'áudio',list.join(' '))
+   console.log(three?'3D':'Anime','Fase',level,'vídeo local',success,'áudio',list.join(' '))
    await p.close()
   }
  }finally{await browser.close()}

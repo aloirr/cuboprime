@@ -1,13 +1,13 @@
 # Distribuição do Cubo Prime
 
-A [página pública](https://baixar-cuboprime.sweetpesto.chatgpt.site/) independe do servidor de salas e das aplicações comerciais. O domínio solicitado, `cuboprime.macuxifdv.com.br`, requer confirmação dos registros DNS e HTTPS no provedor.
+A [página pública](https://cuboprime.macuxifdv.com.br/) e o [jogo](https://cuboprime.macuxifdv.com.br/online/) usam o mesmo domínio. Para migrar o serviço completo, siga o [guia da VM](../servidor/README.md).
 
 ## Preparar a página
 
 Na raiz do repositório com Node.js 24 e o cliente Android preparado, confira o APK original conforme o [guia Android](../Android/README.md) e gere a distribuição.
 
 ```sh
-export CUBO_APK=/caminho/Cubo-Prime-1.0.2.apk
+export CUBO_APK=/caminho/Cubo-Prime-1.0.4.apk
 python3 Android/tests/verificar.py "$CUBO_APK" --oficial
 node pagina/gerar.mjs
 node --test --test-isolation=none pagina/testes.mjs distribuicao/testes.mjs

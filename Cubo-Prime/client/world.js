@@ -11,7 +11,7 @@ import {makeHero,bright,tint} from './heroes.js'
 import {boss,minion,bossColor} from './monsters.js'
 import {landscape,gate} from './places.js'
 import {ids,gemPos,spawns} from '../src/content.js'
-import {transforming} from '../src/forms.js'
+import {transforming,collapse} from '../src/forms.js'
 import {stats,clamp,critical} from '../src/game.js'
 import {rng} from '../src/questions.js'
 
@@ -45,9 +45,19 @@ function crystal(parent,i,s){
  const b=box(focus,.149,0,0,.426,.122,.116,'#fff99b',0,true)
  b.rotation.z=.66
  batch(focus)
- return {p,update(t,isMine){
+ const burst=ring(p,0,.075,0,1,.023,hue)
+ const shaft=lightmap(p,0,1.7,0,1,hue,0)
+ return {p,update(t,isMine,rise){
+  const pulse=S(pi*rise)
+  p.scale.setScalar(Math.max(.001,rise))
+  burst.visible=shaft.visible=rise>0&&rise<1
+  if(burst.visible){
+   burst.scale.setScalar(.5+1.83*rise)
+   shaft.scale.set(2.4*pulse,8*pulse,1)
+   shaft.material.opacity=pulse
+  }
   focus.visible=isMine;focus.position.y=2.66+S(t*4)*.112
-  o.position.y=1.596+S(t*2.9+i)*.123;o.rotation.y=t*1.53+i;o.rotation.z=.17*C(t*.94)
+  o.position.y=1.596*rise+.45*pulse+S(t*2.9+i)*.123;o.rotation.y=t*1.53+i+(1-rise)*pi;o.rotation.z=.17*C(t*.94)
   o.scale.setScalar(isMine?1.12:.7)
  }}
 }
@@ -195,7 +205,7 @@ export class World{
         h.force=clamp(.582+e.harm[i]*3.62/stats(s,i).hp,.59,1.11)
         this.buff(i,'#ff7061')
        })
-     }else if(e.type==='combo')this.burst(v(0,2.67,-5.89),'#fff189',1.82,.53)
+     }else if(e.type==='combo')this.burst(v(0,2.67,-5.89),'#fff189',1.82)
    }
  }
  buff(i,c,delay=0){this.burst(this.chars[i].pivot.position.clone().add(v(0,1.13,0)),c,.6,delay)}
@@ -238,6 +248,13 @@ export class World{
      this.camTarget.set(x,y+(foe?.211:.126)*push,z)
      return 49-push*(foe?4:3)+ratio*3
    }
+   if(foe){
+     // Keep the whole impact footprint visible, even in portrait orientation.
+     const depth=Math.max(16,8.7/this.camera.aspect)
+     this.camPos.set(0,depth*.55,depth)
+     this.camTarget.set(0,1.7,-.18)
+     return 52
+   }
    if(this.reduced)return fov
    const progress=ease(f/.621),settle=ease((f-.746)/.254)
    if(!foe&&!wide){
@@ -275,7 +292,7 @@ export class World{
    this.camTarget.set(x,(solo&&center===2?1.409:1.771)-.285*ease,z+(solo?0:.514))
    return 48
  }
- draw(s,me,local,dt,goal,arrival=null,now=Date.now(),entry=null){
+ draw(s,me,local,dt,goal,arrival=null,now=Date.now(),entry=null,tour=null,zoom=1){
    this.sync(s,me,local)
    if(this.el.clientWidth!==this.width||this.el.clientHeight!==this.height)this.resize()
    if(dt>0&&dt<.4){
@@ -290,7 +307,7 @@ export class World{
    const a=this.camera.aspect,moment=shotTime(s.action,now)
    const rise=transforming(s)?moment:null,shot=rise?null:moment
    const harm=shot?.actor===3&&s.action.applied?s.events.at(-1)?.harm:null
-   const reaction=harm?.some(Boolean)&&shot.hit>.102&&!this.reduced
+   const reaction=harm?.filter(Boolean).length===1&&shot.hit>.14&&!this.reduced
    this.climate(t,fight,moment,s,this.reduced,entry)
    const greeting=arrival!==null,transition=Math.min(1,(arrival||0)/3.81)
    const pan=this.reduced?1:transition*transition*(3-2*transition)
@@ -350,10 +367,10 @@ export class World{
      this.foot.children.forEach(o=>o.material.color.set(tint));this.glow.material.color.set(tint)
    }
    this.arriving=greeting
-   this.locals(t,s,local,arrival)
+   this.locals(t,s,tour?[local[0]+(tour.x-local[0])*tour.pan,local[1]+(tour.z-local[1])*tour.pan]:local,arrival)
    this.items.forEach((obj,i)=>{
     obj.p.visible=!greeting&&!investigating(s)&&s.phase==='walk'&&!s.solved[i]
-    if(obj.p.visible)obj.update(t,i===me)
+    if(obj.p.visible)obj.update(t,i===me,tour?.rises[i]??1)
    })
    if(this.brute){
      this.brute.pivot.visible=fight&&!reaction&&(!shot||shot.actor===3||shot.charge===1)
@@ -399,7 +416,7 @@ export class World{
        const angle=this.reduced?0:(rise.charge-.68)*.43-.325*rise.release
        const depth=9.61+back+3.67*pull+ratio*6.42+(nFlying(this.rig)?1.161:.173)
        this.camPos.set(depth*S(angle),y-.88+1.12*pull,-6.99+depth*C(angle))
-       this.camTarget.set(0,y-.322+.715*open,-6.89)
+       this.camTarget.set(0,y-.322+.715*open-collapse(rise.hit)*y*.6,-6.89)
        fov=46+ratio*3.2
      }else if(reaction)fov=this.reactionCamera(s,me,shot,harm)
      else if(shot)fov=this.direct(shot,s.action,ratio,fov)
@@ -412,7 +429,16 @@ export class World{
      this.camPos.set(x*.81,4.83+ratio*2.7,z+8.32+ratio*4.1)
      this.camTarget.set(x*.72,1.683,z-7.264)
    }
-   const factor=this.needsSnap||present||greeting||moment?1:1-Math.exp(-dt*7.5)
+   if(tour){
+     const w=tour.pan,depth=tour.solo?Math.max(4.8,3.45/a):Math.max(7.5,11/a)
+     this.camPos.lerp(v(tour.x,tour.solo?3.2+depth*.21:4.7+depth*.32,tour.z+depth),w)
+     this.camPos.y+=Math.sin(pi*w)*7
+     this.camTarget.lerp(v(tour.x,1.33,tour.z+.66),w)
+     fov+=(51-fov)*w
+   }
+   cam.zoom=tour||present||greeting||moment?1:zoom
+   if(!fight&&cam.zoom>1)this.camTarget.lerp(v(x,1.35,z),1.5*(1-1/cam.zoom))
+   const factor=tour||this.needsSnap||present||greeting||moment?1:1-Math.exp(-dt*7.5)
    this.needsSnap=false
    cam.fov=fov;cam.position.lerp(this.camPos,factor)
    if(!this.gaze||factor===1)this.gaze=this.camTarget.clone()

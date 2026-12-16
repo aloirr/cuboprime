@@ -412,7 +412,7 @@ export function createTown(scene,s,shadows){
    blockers.push([p,2.18,8]);animate.push(t=>{bell.rotation.z=.17*S(1.85*t)})
  }else{
    const {p,run}=city===2?fountain(scene):concert(scene)
-   blockers.push([p,city===2?3:4.57,7]);animate.push(run)
+   blockers.push([p,city===2?3:4.57,city===2?7:10]);animate.push(run)
  }
  for(const info of designFor(s).spots){
    if(info.kind==='shop')blockers.push([stall(scene,info,rand),2.65,5.99])

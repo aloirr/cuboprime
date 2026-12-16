@@ -1,11 +1,13 @@
 // Headless QA helper only. Route through real keyboard and stick events, with no teleport or debug hook in the app.
 const {strict:assert}=require('node:assert')
-const {blocks}=require('../src/cities.js')
+const {blocks,residentsAt,personalSpace}=require('../src/cities.js')
 function initTest(save){
- const storage=new Map()
- Object.defineProperty(window,'localStorage',{value:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)}})
- if(save)localStorage.setItem('cp_local',JSON.stringify(save))
- localStorage.setItem('cp_lite','true')
+ if(!save?.persistent){
+  const storage=new Map()
+  Object.defineProperty(window,'localStorage',{value:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)}})
+  if(save)localStorage.setItem('cp_local',JSON.stringify(save))
+ }
+ localStorage.setItem('cp_lite','false')
  Object.defineProperty(window,'AudioContext',{value:undefined,configurable:true})
  Object.defineProperty(window,'webkitAudioContext',{value:undefined,configurable:true})
  const handles=new Map()
@@ -33,20 +35,20 @@ const current=(p,i)=>p.evaluate(i=>{
  if(!node)throw Error('O mapa do jogador não apareceu.')
  return node.getAttribute('transform').slice(10,-1).split(' ').map(Number)
 },i)
-function steps(start,end,city){
+function steps(start,end,city,people=[]){
  const [x,z]=start.map(Math.round)
  const queue=[[x,z]],prior=new Map([[x+','+z,null]])
  const wall=blocks(city)
  for(const prev of queue){
    const [u,v]=prev
-   if(Math.hypot(u-end[0],v-end[1])<1.52){
+   if(Math.hypot(u-end[0],v-end[1])<(people.some(([x,z])=>x===end[0]&&z===end[1])?2.34:1.52)){
     const trace=[]
     for(let p=prev;p;p=prior.get(p.join()))trace.push(p)
     trace.reverse()
     return trace.filter(([x,z],j)=>!j||j===trace.length-1||(trace[j-1][0]!==trace[j+1][0]&&trace[j-1][1]!==trace[j+1][1]))
    }
    for(const [a,b] of [[u,v-1],[u-1,v],[u+1,v],[u,v+1]]){
-    if(prior.has(a+','+b)||Math.abs(a)>22||Math.abs(b)>23||wall.some(([x,z,w,h])=>Math.abs(x-a)<w+.38&&Math.abs(z-b)<h+.38))continue
+    if(people.some(([x,z])=>Math.hypot(x-a,z-b)<personalSpace+.23)||prior.has(a+','+b)||Math.abs(a)>22||Math.abs(b)>23||wall.some(([x,z,w,h])=>Math.abs(x-a)<w+.38&&Math.abs(z-b)<h+.38))continue
     queue.push([a,b]);prior.set(a+','+b,prev)
    }
  }
@@ -54,7 +56,8 @@ function steps(start,end,city){
 }
 async function walk(p,i,place,city,speed){
  const start=await current(p,i)
- const path=steps(start,place,city)
+ const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('cp_local'))?.s)
+ const path=steps(start,place,city,state?residentsAt(state):[])
  await p.evaluate(({i,path,speed})=>{
    if(!window.advance)throw Error('Falta o relógio do teste')
    const tick=ms=>window.advance(ms)
@@ -73,7 +76,7 @@ async function walk(p,i,place,city,speed){
    tick(16)
  },{i,path,speed})
  const finish=await current(p,i)
- assert.ok(Math.hypot(place[0]-finish[0],place[1]-finish[1])<1.73,'Chegou a '+finish+' em vez de '+place+' vindo de '+start)
+ assert.ok(Math.hypot(place[0]-finish[0],place[1]-finish[1])<2.54,'Chegou a '+finish+' em vez de '+place+' vindo de '+start)
  assert.ok(await button(p,'interact').isVisible())
  return finish
 }

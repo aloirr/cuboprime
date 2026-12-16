@@ -38,7 +38,7 @@ export function outcome(path){
 }
 const finish=(name,art,line,promise,voice)=>({name,art,line,promise,voice})
 export const endings=[
- finish('Jardins do céu',0,'Samuel planta a faísca no convés. Raízes de luz erguem o navio de Alba acima das ondas.','A cada manhã, os jardins das três cidades dão frutos antes mesmo de o sino tocar. Umbra cuida da primeira árvore.','“Pai, guarda uma semente pra gente?”'),
+ finish('Jardins do céu',0,'Umbra voltou no meio da festa. Alexandre deu a vida pelos filhos. Thathyany ouviu o choro dos irmãos e trouxe o pai de volta.','Gustavo e Samuel se jogaram nos braços do pai. Entre risos e lágrimas, os três agradeceram ao anjo.','“Eu prometi, não foi?”'),
  finish('Biblioteca das marés',1,'Gustavo encaixa o Rei na lombada de um livro. A maré devolve ao porto cada segundo roubado.','Alba registra as vozes que a tempestade levou. Agora qualquer criança pode ouvir a história da própria família.','“Encontrei a nossa página.”'),
  finish('Além do horizonte',2,'Alexandre abre as portas do céu com o peso do espadão. Alba assume o leme. O castelo se desfaz em velas brancas.','Uma frota parte das três cidades em busca de ilhas sem nome. Pela primeira vez, Umbra deixa a irmã escolher a direção.','“Qual de vocês vai ser o capitão hoje?”'),
  finish('A canção viajante',4,'Gustavo solta a partitura ao vento. A canção de Alba se divide em mil pássaros de papel que atravessam o eclipse.','Os habitantes não precisam mais esperar pelo sino. Levam a memória das ilhas a cada novo porto onde escolhem morar.','“Deixa a última nota pra quem chegar depois.”'),

@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm'
 import { arquivo, caminho, conferirApk, soma, sha } from '../distribuicao/versao.mjs'
 
 const local = process.env.CUBO_APK
-const pasta = fileURLToPath(new URL(local ? './com-apk/dist/' : './dist/', import.meta.url))
+const pasta = process.env.CUBO_DESTINO || fileURLToPath(new URL(local ? './com-apk/dist/' : './dist/', import.meta.url))
 const ler = nome => readFileSync(join(pasta, nome), 'utf8')
 const pagina = ler('index.html')
 const css = ler('estilo.css')
@@ -22,12 +22,13 @@ test('O APK e o jogo usam endereços públicos HTTPS sem depender de scripts', (
     conferirApk(readFileSync(join(pasta, caminho)))
     assert.equal(ler(caminho + '.sha256'), soma)
   } else assert.match(apk, /^https:\/\/github\.com\/aloirr\/cuboprime\/releases\/download\/v(\d+\.\d+\.\d+)\/Cubo-Prime-\1\.apk$/)
-  assert.equal(jogo, 'https://cubo-prime.sweetpesto.chatgpt.site/')
+  assert.equal(jogo, 'https://cuboprime.macuxifdv.com.br/online/')
+  assert.doesNotMatch(pagina,/chatgpt\.site/)
   assert.doesNotMatch(pagina, /{{|sandbox:|file:\/\/|javascript:|\.zip|<base |<iframe/)
   assert.ok(pagina.includes(sha))
   assert.ok(pagina.includes(arquivo))
   assert.ok(pagina.includes(`<a href="${apk}">Baixar APK</a>`))
-  assert.match(pagina, /Android \d+\+ · Versão \d+\.\d+\.\d+ · \d+,\d MB/)
+  assert.match(pagina, /APK \d+\.\d+\.\d+ · Android \d+\+ · \d+,\d MB/)
 })
 
 test('A página só contém recursos públicos utilizados e mantém as referências locais', () => {
@@ -36,7 +37,8 @@ test('A página só contém recursos públicos utilizados e mantém as referênc
   assert.equal(ids.length, new Set(ids).size)
   const usados = new Set(['index.html'])
   const recursos = [...pagina.matchAll(/ (?:href|src)="([^"]+)"/g), ...css.matchAll(/url\("([^"]+)"\)/g)]
-  for (const [, valor] of recursos) {
+  for (const [, original] of recursos) {
+    const valor=original.split('?')[0]
     if (valor.startsWith('#')) assert.ok(ids.includes(valor.slice(1)), valor)
     else if (valor.startsWith('https://')) assert.ok(['github.com',new URL(jogo).hostname].includes(new URL(valor).hostname))
     else {
@@ -48,7 +50,7 @@ test('A página só contém recursos públicos utilizados e mantém as referênc
   if (local) usados.add(caminho + '.sha256')
   assert.deepEqual([...usados].sort(), arquivos.sort())
   assert.equal(arquivos.filter(f => f.endsWith('.jpg')).length, 3)
-  assert.ok(arquivos.every(f => (local && [caminho, caminho + '.sha256'].includes(f)) || /\.(?:html|js|css|webp|jpg|woff2|svg|txt|png)$/.test(f)))
+  assert.ok(arquivos.every(f => (local && [caminho, caminho + '.sha256'].includes(f)) || /\.(?:html|js|css|webp|jpg|woff2|svg|txt|png|mp4)$/.test(f)))
   assert.ok([...pagina.matchAll(/<img [^>]+>/g)].every(([img]) => img.includes('alt="')))
   assert.match(pagina, /default-src 'none'/)
   assert.match(css, /prefers-reduced-motion/)
@@ -69,7 +71,7 @@ function abrir({ usuario, toque = 0, recorte = '', compartilhar, copiar } = {}) 
   const id = nome => objetos[nome] ??= alvo(nome)
   class Secao {}
   objetos.instalar = Object.assign(new Secao(), alvo('instalar'))
-  objetos.safari = Object.assign(new Secao(), alvo('safari'))
+  objetos['instalar-ios'] = Object.assign(new Secao(), alvo('instalar-ios'))
   objetos['nav a'] = {
     ...alvo('nav a'),
     href: pagina.match(/<nav[^>]*>\s*<a href="([^"]+)"/)[1],
@@ -84,21 +86,14 @@ function abrir({ usuario, toque = 0, recorte = '', compartilhar, copiar } = {}) 
   return { id, clicar: nome => eventos.get(nome + ':click')() }
 }
 
-test('iPhone e iPad destacam o navegador, Android mantém o instalador em primeiro', () => {
-  for (const usuario of ['iPhone', 'iPad', 'MacIntel']) {
+test('Guias de voz, iOS e Android abrem sem ocultar o acesso online', () => {
+  for (const usuario of ['iPhone', 'iPad', 'MacIntel','Android']) {
     const { id, clicar } = abrir({ usuario, toque: 5 })
-    assert.equal(id('baixar').anterior, id('jogar'))
-    assert.equal(id('iphone').hidden, false)
     clicar('nav a')
-    assert.equal(id('safari').open, true)
-    assert.equal(id('instalar').open, false)
+    assert.equal(id('instalar-ios').open,usuario!=='Android')
+    assert.equal(id('instalar').open,usuario==='Android')
   }
-  const { id, clicar } = abrir({ usuario: 'Android' })
-  assert.ok(pagina.indexOf('id="baixar"') < pagina.indexOf('id="jogar"'))
-  assert.equal(id('baixar').anterior, undefined)
-  assert.equal(id('iphone').hidden, true)
-  clicar('nav a')
-  assert.equal(id('instalar').open, true)
+  assert.ok(pagina.includes('id="voz"') && pagina.includes('id="trailer"'))
   assert.equal(abrir({ recorte: '#instalar' }).id('instalar').open, true)
 })
 

@@ -53,6 +53,17 @@ A evidência complementar está no [relatório](2026-12-15-cubo-prime.md).
 | RD-0047 | Ícone do jogo, C e E | O atalho tinha manifesto, mas a cada nova abertura precisava da rede para o HTML e o código. | Aventura local inacessível na queda de rede, alta | Preparar no aplicativo instalado os arquivos públicos por conteúdo e reutilizar os inalterados. | Cliente. Corrigido em simulação. 41 arquivos, segunda instalação sem novos downloads. |
 | RD-0048 | Conexão, A0 e B | Inspeção, criação e consulta periódica prometiam “Tentando reconectar…” mesmo quando não havia nova tentativa. Um erro JSON 403 ou 404 sem relógio da sala podia encerrar a sessão. | Ação e estado incorretos, alta | Reservar “Tentando reconectar…” para a consulta automática e conferir o retorno do serviço. | Rede. Corrigido. Recusa autêntica, erro intermediário e retorno da conexão exercitados. |
 | RD-0049 | Mídia, D | Som e vídeo exigem a mesma interpretação do intervalo em rede e no armazenamento do telefone. | Risco de regras divergentes, média | Compartilhar a leitura dos intervalos entre os dois ambientes. | Cliente e servidor. Corrigido. 119 leituras no servidor e 51 no aplicativo em simulação. |
+| RD-0050 | Caderno da cesta, A0/B | Oito nomes sem produtos no mapa e três ocorrências de “falta”. | Comparação difícil, alta | Mostrar as seis ofertas relevantes e a cesta com saldo, retirar a lista repetida de preços. | Missões e UX. Corrigido. Mapa em 844 × 390 e troca de reserva em 24 sementes. |
+| RD-0051 | Ataque do chefe, A0 | Um número de dano para até três alvos, com efeito nas zonas de risco. | Dano sem contato visível, alta | Separar a magia de grupo do risco adicional e associar cada perda ao herói. | Combate. Corrigido. Conferência do impacto e do contra-ataque no navegador. |
+| RD-0052 | Feira, A | Dália aparecia no sino e perto da chegada. | Dupla referência, média | Manter a recepção e identificar o centro com o sino. | Arte. Corrigido. Capturas das cidades na versão web. |
+| RD-0053 | Controles, C | Zoom poderia ocupar o campo ou cortar a revelação. | Perda de orientação, média | Agrupar no menu e restaurar o enquadramento nas cenas. | Cliente. Corrigido. Zoom por toque e teclado, cena dos cristais e retorno do chefe. |
+| RD-0054 | Cidades, C | Os dois aliados usavam deslocamento fixo, inclusive sobre o espaço dos vendedores. | Sobreposição, alta | Reservar o espaço dos moradores e variar a formação. | Cliente e regras. Corrigido em 29 percursos. |
+| RD-0055 | Desfecho, B | O limite de 6,9 s da comemoração cortaria os 42 s do reencontro. | História incompleta, alta | Respeitar o fim do vídeo e oferecer repetição no álbum. | Cliente. Corrigido em Chromium. |
+| RD-0056 | Seleção, D | O índice zero apontava diretamente para Gustavo em habilidades, placar e fichas. | Identidade incorreta, alta | Resolver o herói pelo estado da campanha. | Cliente e regras. Corrigido e retestado em duas campanhas. |
+| RD-0061 | Distribuição, A e D | O botão do iPhone, os guias e o manifesto usavam outro domínio. | Atalho desatualizado, alta | Centralizar acesso e convites em /online/. | Cliente e hospedagem. Simulados atalho e convites. |
+| RD-0062 | Atualização, E | Uma aba restaurada mantinha o código anterior. | Versão antiga, alta | Consultar a versão no menu e preservar sessões abertas. | Cliente. Troca de versão e campanha em curso testadas. |
+| RD-0063 | Instalação no iOS, A e C | A ajuda citava apenas o Safari e ficava fora do jogo. | Difícil criar o ícone no Chrome, média | Mostrar Instalar no menu inicial e ocultar ao usar o ícone. | Cliente. Testados Chrome iOS, iPad, Android, endereço antigo e modo instalado por simulação. |
+| RD-0064 | Áudio da equipe, A e C | O botão de som agia apenas no jogo. Não havia como distinguir uma captura ativa. | Privacidade e espaço no celular, alta | Separar microfone e som. Mover o placar para Opções em salas online. | Cliente e Android. Controle no lobby e durante a partida verificado por simulação. |
 
 Consulte a [revisão do acesso direto e da reconexão](2026-12-15-conexao.md).
 
@@ -63,3 +74,13 @@ Consulte a [auditoria da Jornada Heroica com 30 fases](2026-12-15-auditoria.md).
 Consulte o [relatório da batalha e das transformações](2026-12-15-batalha.md).
 
 Consulte o [novo relatório de investigação, chegada e combate por turnos](2026-12-15-exploracao.md).
+
+Consulte a [revisão de anime, missões e combate](2026-12-15-anime.md).
+
+Consulte a [revisão de Jardins do céu e da circulação](2026-12-15-jardins.md).
+
+[Verificação do acesso no celular](2026-12-15-online.md)
+
+[Conversa por voz](2026-12-16-voz.md)
+
+[Acesso ao Cubo Prime](2026-12-16-servidor.md)

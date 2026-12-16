@@ -234,3 +234,25 @@ test('na nova tentativa, a segunda vida usa a vida máxima ajustada da fase',()=
  assert.equal(s.bossHp,Math.round(s.maxBoss/2))
  assert.ok(s.bossHp<bosses[8].hp/2)
 })
+
+test('O alcance da magia e os números seguem os alvos do turno',()=>{
+ const s=arena(10)
+ allHeroes(s)
+ const a=s.action
+ assert.equal(a.actor,3)
+ assert.deepEqual(a.recipients,ids)
+ const before=s.hp.slice()
+ const near=shotTime(a,a.impact-45)
+ assert.ok(near.release>=(a.impact-a.start-a.wind)/a.length)
+ assert.ok(near.hit<0)
+ assert.equal(advanceCombat(s,a.impact-1),false)
+ assert.deepEqual(s.hp,before)
+ advanceCombat(s,a.impact)
+ const harm=s.events.at(-1).harm
+ assert.ok(harm.every((n,j)=>n>0&&n<=before[j]))
+ assert.equal(shotTime(a,a.impact-120).hit,0)
+ const other=arena(10)
+ other.active=0;other.order=[0,1,2]
+ const wave=cast(other,3)
+ assert.deepEqual(wave.minions,[0,1])
+})

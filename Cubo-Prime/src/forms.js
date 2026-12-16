@@ -21,7 +21,11 @@ export function formOf(s){
 export const restoredLife=s=>Math.round(s.maxBoss/2)
 export const transforming=s=>s.action?.kind==='form'
 export const counterReady=s=>!!s.awakened&&s.turn===s.rushAt
-const wind=1370,length=1650
+const wind=3900,length=2400
+export function collapse(hit){
+ const ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)}
+ return ease((hit+3.9)/.96)*(1-ease((hit+2.1)/1.76))
+}
 export const aliveAgain=(s,now)=>({
  kind:'form',actor:3,key:modelOf(s)-1,id:[s.epoch,s.turn,'rise'].join('.'),
  start:now,wind,length,impact:now+wind,until:now+wind+length,applied:false,

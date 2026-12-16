@@ -1,10 +1,11 @@
+import {publicOrigin,publicGame} from '../src/addresses.js'
 const box={
  get(k){try{return JSON.parse(localStorage.getItem('cp_'+k))}catch{return null}},
  set(k,o){try{if(o===null)localStorage.removeItem('cp_'+k);else localStorage.setItem('cp_'+k,JSON.stringify(o))}catch{}}
 }
 export {box}
 export const fresh=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
-export const ref=code=>location.origin+location.pathname+'#sala='+code
+export const ref=code=>(location.origin===publicOrigin?publicGame:location.origin+location.pathname)+'#sala='+code
 export const cleanCode=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)
 export const codeLooksGood=s=>/^[A-HJ-NP-Z2-9]{8}$/.test(s)
 export const display=s=>s?s.slice(0,4)+' '+s.slice(4):''
@@ -14,7 +15,7 @@ export async function post(data,controller=new AbortController()){
  const alarm=setTimeout(()=>controller.abort(),12000)
  const sent=Date.now()
  try{
-  const resp=await fetch('/api/room',{method:'POST',body:JSON.stringify(data),signal:controller.signal,cache:'no-store',mode:'same-origin',redirect:'error',headers:{'content-type':'application/json'}})
+  const resp=await fetch('/api/room',{method:'POST',body:JSON.stringify(data),signal:controller.signal,cache:'no-store',mode:'same-origin',credentials:'omit',redirect:'error',headers:{'content-type':'application/json'}})
   // A proxy error page must never clear a saved seat as if the room had expired.
   if(!resp.headers.get('content-type')?.startsWith('application/json'))throw new Error()
   const msg=await resp.json()
@@ -81,7 +82,9 @@ export class Network{
     if(!this.active||this.leaving)return
     if(document.hidden){this.watch(1400);return}
     try{
-      await this.do({type:'poll',revision:this.rev})
+      const mic=this.mic
+      const reply=await this.do({type:'poll',revision:this.rev,mic})
+      if(mic&&mic===this.mic&&reply)this.receiveVoice?.(reply.voice)
       if(!this.active||this.leaving)return
       if(this.fails>1)this.onIssue(null)
       this.fails=0

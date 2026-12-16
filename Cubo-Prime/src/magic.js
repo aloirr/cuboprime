@@ -1,3 +1,4 @@
+import {member} from './party.js'
 import {encounter,isBeyond,modelOf} from './saga.js'
 import {forms,formOf,transforming} from './forms.js'
 // Total lifetime and impact time are independent of the authoritative combat cooldown.
@@ -30,7 +31,7 @@ export function enemySpell(s){
  if(isBeyond(s.level))return encounter(s).strike
  return s.level===10&&(s.action?.actor===3?s.action.enraged:s.finalWave)?'Noite Eterna':threats[modelOf(s)-1].name
 }
-export const activeName=(s,heroes)=>s.action?.actor===3?enemySpell(s):s.action?heroes[s.action.actor].skills[s.action.key].name:''
+export const activeName=s=>s.action?.actor===3?enemySpell(s):s.action?member(s,s.action.actor).skills[s.action.key].name:''
 export function timing(actor,key,delay=0,rapid=false){
  if(actor===3&&rapid)return {wind:555,length:865,hit:555+422,total:1590}
  const foe=actor===3
@@ -41,6 +42,12 @@ export function timing(actor,key,delay=0,rapid=false){
 }
 export function shotTime(action,now){
  if(!action)return null
+ // A room response may already contain the impact before local clock correction.
+ if(action.applied)now=Math.max(now,action.impact)
  const elapsed=Math.max(0,now-action.start)
- return {actor:action.actor,key:action.key,elapsed,charge:Math.min(1,elapsed/action.wind),release:Math.max(0,Math.min(1,(elapsed-action.wind)/action.length)),hit:(now-action.impact)/1000}
+ const flight=action.impact-action.start-action.wind
+ const travel=elapsed-action.wind
+ const lead=action.kind==='form'?0:Math.min(68,flight*.15)
+ const frame=travel<flight?Math.min(flight,travel*flight/Math.max(1,flight-lead)):travel
+ return {actor:action.actor,key:action.key,elapsed,charge:Math.min(1,elapsed/action.wind),release:Math.max(0,Math.min(1,frame/action.length)),hit:(now-action.impact)/1000}
 }

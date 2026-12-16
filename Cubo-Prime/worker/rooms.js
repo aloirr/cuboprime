@@ -1,3 +1,5 @@
+import {dropVoice,voiceView,updateVoice} from './voice.js'
+import {publicOrigin} from '../src/addresses.js'
 import {pilot,newGame,check,RuleError,step,valid,refresh,heroic,advanceCombat,version} from '../src/game.js'
 import {ids} from '../src/content.js'
 
@@ -39,6 +41,14 @@ async function handle(m,db){
    if(!row)return respond({error:absent},404)
    const {revision}=row,v=JSON.parse(row.data),s=v.game
    let i=v.occupied.indexOf(key)
+   if(type==='voice'){
+    if(i<0)return respond({error:absent},403)
+    updateVoice(v,i,m,now)
+    const result=await db.prepare('UPDATE trio_rooms SET revision = ?, data = ? WHERE code = ? AND revision = ?').bind(revision+1,JSON.stringify(v),hash,revision).run()
+    if(result.meta.changes===1)return respond({ok:true})
+    continue
+   }
+   const view=type==='poll'&&i>=0&&m.mic?{voice:voiceView(v,i,m.mic,now)}:{}
    const current=s.action?.id
    const upgrading=s.journey!==version;heroic(s,now)
    if(type==='inspect')return respond({slots:v.occupied.map(Boolean),i,level:s.level,phase:s.phase})
@@ -51,14 +61,15 @@ async function handle(m,db){
      if(type==='join'||type==='poll'){
        const changed=advanceCombat(s,now)||upgrading
        if(!changed){
-        if(type==='poll'&&revision===m.revision)return respond({same:true,revision})
-        return respond(snapshot(v,revision,i))
+        if(type==='poll'&&revision===m.revision)return respond({same:true,revision,...view})
+        return respond({...snapshot(v,revision,i),...view})
        }
      }else{
-     if(m.id&&v.last?.[i]===m.id)return respond(snapshot(v,revision,i))
+     if(m.id&&v.last?.[i]===m.id)return respond({...snapshot(v,revision,i),...view})
      if(type==='leave'||type==='release'){
        const j=type==='leave'?i:m.seat
        check(valid(j)&&v.occupied[j]&&(type==='leave'||s.captain===i&&j!==i))
+       dropVoice(v,j)
        v.occupied[j]=null
        if(s.phase==='lobby')s.players[j]=null
        else {
@@ -69,6 +80,9 @@ async function handle(m,db){
        if(s.captain>=0)refresh(s,now)
      }else{
        check(type!=='start'||v.occupied.every(Boolean)||m.allies===true,'Esperando os outros dois heróis.')
+       // Only local solo campaigns can reassign the human player.
+       check(!m.takeSeat)
+       if(type==='again'&&m.angel)check(i===0||s.players[0].bot)
        step(s,i,m,now)
      }
      }
@@ -79,18 +93,38 @@ async function handle(m,db){
    const result=v.occupied.some(Boolean)?
     await db.prepare('UPDATE trio_rooms SET revision = ?, expires = ?, data = ? WHERE code = ? AND revision = ?').bind(revision+1,now+life,JSON.stringify(v),hash,revision).run():
     await db.prepare('DELETE FROM trio_rooms WHERE code = ? AND revision = ?').bind(hash,revision).run()
-   if(result.meta.changes===1)return respond(type==='leave'?{left:true}:snapshot(v,revision+1,i))
+   if(result.meta.changes===1)return respond(type==='leave'?{left:true}:{...snapshot(v,revision+1,i),...view})
  }
  return respond({error:'A sala está ocupada. Tente de novo.'},409)
 }
 export async function rooms(request,db){
+ const origin=request.headers.get('origin')
+ if(origin!==publicOrigin)return serveRoom(request,db)
+ const headers={
+   'Access-Control-Allow-Origin':publicOrigin,
+   'Cache-Control':'private, no-store',
+   'Vary':'Origin'
+ }
+ if(request.method==='OPTIONS'){
+   if(request.headers.get('access-control-request-method')!=='POST')return new Response(null,{status:405})
+   return new Response(null,{status:204,headers:{...headers,
+     'Access-Control-Allow-Methods':'POST',
+     'Access-Control-Allow-Headers':'Content-Type'
+   }})
+ }
+ const response=await serveRoom(request,db,true)
+ for(const [key,value] of Object.entries(headers))response.headers.set(key,value)
+ return response
+}
+async function serveRoom(request,db,official=false){
  try{
    if(request.method!=='POST')return respond({error:'Use os controles da sala.'},405)
-   if(!request.headers.get('content-type')?.startsWith('application/json')||request.headers.get('sec-fetch-site')==='cross-site')return respond({error:'Origem inválida.'},403)
-   if(Number(request.headers.get('content-length'))>1600)return respond({error:'Pedido inválido.'},413)
+   if(!request.headers.get('content-type')?.startsWith('application/json')||(!official&&request.headers.get('sec-fetch-site')==='cross-site'))return respond({error:'Origem inválida.'},403)
+   if(Number(request.headers.get('content-length'))>16000)return respond({error:'Pedido inválido.'},413)
    const body=await request.text()
-   if(body.length>1600)return respond({error:'Pedido muito grande.'},413)
+   if(body.length>16000)return respond({error:'Pedido muito grande.'},413)
    const m=JSON.parse(body)
+   if(body.length>1600&&m?.type!=='voice')return respond({error:'Pedido muito grande.'},413)
    check(m&&typeof m.type==='string')
    return await handle(m,db)
  }catch(e){

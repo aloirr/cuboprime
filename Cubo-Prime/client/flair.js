@@ -14,8 +14,8 @@ export function crest(name,color,extra=''){
  return '<div class="runeBurst '+extra+'" aria-hidden="true" style="--glow:'+color+'"><i></i><b></b>'+icon(name)+'</div>'
 }
 export function guardian(s){
- const j=modelOf(s)-1
- return '<span aria-hidden="true" class="bossArt" style="background-position:'+j%5*25+'% '+(j>=5?100:0)+'%"></span>'
+ const n=modelOf(s),j=Math.max(0,n-2)
+ return '<span aria-hidden="true" class="bossArt '+(n===1?'firebird':'')+'" style="background-position:'+j%3*50+'% '+Math.floor(j/3)*50+'%"></span>'
 }
 export function cutIn(s){
  const {actor,key,echo}=s.action
