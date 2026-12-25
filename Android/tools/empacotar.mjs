@@ -53,7 +53,7 @@ try{
  }
  writeFileSync(join(destination,'compatibilidade.js'),local('tools/compatibilidade.js'))
  assert.ok(existsSync(join(destination,'musica/umbra.mp3')))
- for(const name of ['vitoria.mp4','jardins.mp4','elenco.webp','moradores.webp','thathyany.webp','reencontro.webp'])assert.ok(existsSync(join(destination,name)),name)
+ for(const name of ['vitoria.mp4','jardins.mp4','elenco.webp','moradores.webp','thathyany.webp','reencontro.webp','noronha.webp'])assert.ok(existsSync(join(destination,name)),name)
  mkdirSync(out,{recursive:true})
  const permitidos=new Set(readdirSync(destination,{recursive:true}))
  for(const entrada of readdirSync(out,{recursive:true,withFileTypes:true})){

@@ -34,7 +34,7 @@ const button=(p,k)=>p.locator('[data-do="'+k+'"]:visible').first()
 const tap=async(p,k)=>{await button(p,k).tap({timeout:15000})}
 const errors=[]
 ;(async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  const ps=[]
  let mobile
  try{
@@ -69,7 +69,7 @@ const errors=[]
   await tap(p,'pick')
   await p.locator('.roomCode').waitFor()
  }
- await a.getByText('3/3').waitFor()
+ await a.getByText('3/4').waitFor()
  const engines=ps.map(p=>p.context().browser().browserType().name())
  assert.deepEqual(engines,[mobile?'webkit':'chromium','chromium','chromium'])
  log('3 conexões em contextos independentes',engines)

@@ -4,7 +4,7 @@ import {lastLevel,crossroads} from '../src/saga.js'
 import {introMs} from '../src/encounter.js'
 import {itinerary} from '../tools/routes.mjs'
 import {crystalPos} from '../src/cities.js'
-import {ids,rewards} from '../src/content.js'
+import {ids,FOE,activeIds,rewards} from '../src/content.js'
 import {newGame,pilot,step,stats,suggest,safeSpot,rank,beginLevel,RuleError,advanceCombat,heroic,canAct,refresh} from '../src/game.js'
 import {challenge} from '../src/questions.js'
 import {rooms} from '../worker/rooms.js'
@@ -40,8 +40,12 @@ function run(human,smart=true){
   if(!smart&&s.phase==='lost')return [l,turns]
   assert.equal(s.phase,l===lastLevel?'end':'reward','fase '+l+' '+JSON.stringify({boss:s.bossHp,rounds,hp:s.hp}))
   assert.equal(s.completed,l)
-  assert.equal(stats(s,2).skills,2+Math.ceil(Math.min(6,l)/2))
-  ids.forEach(i=>assert.equal(stats(s,i).gear,l>=7+rewards.findIndex(r=>r.i===i)))
+  assert.deepEqual(activeIds(s),human.slice().sort((a,b)=>a-b))
+  assert.ok(!s.players.some(p=>p?.bot))
+  human.forEach(i=>{
+   assert.equal(stats(s,i).skills,2+Math.ceil(Math.min(6,l)/2))
+   assert.equal(stats(s,i).gear,l>=7+rewards.findIndex(r=>r.i===i))
+  })
   if(l===lastLevel)break
   for(const i of human)send(s,i,'ready')
   if(crossroads(l)){
@@ -59,13 +63,13 @@ function run(human,smart=true){
  assert.equal(s.level,1);assert.ok(s.blessing)
  return turns
 }
-test('30 fases em trio, dupla e com dois aliados',()=>{
- for(const team of [[0,1,2],[0,2],[1,2],[0],[1],[2]])console.log(team,run(team))
+test('30 fases em quarteto, trio, dupla e solo real sem acompanhantes',()=>{
+ for(const team of [[0,1,2,3],[0,1,2],[0,1,3],[0,3],[1,3],[2,3],[0,2],[1,2],[0],[1],[2],[3]])console.log(team,run(team))
  console.log('apenas ataque simples',run(ids,false))
 })
 test('270 categorias e níveis com resposta possível e distinta',()=>{
  const s=newGame();s.players=ids.map(i=>pilot(i))
- for(let l=1;l<=lastLevel;l++)for(let i of ids)for(let d of ids)for(let seed=0;seed<80;seed++){
+ for(let l=1;l<=lastLevel;l++)for(let i of ids)for(let d of [0,1,2])for(let seed=0;seed<80;seed++){
    s.level=l;s.seed=seed;s.players[i].diff=d
    const q=challenge(s,i);assert.equal(new Set(q.choices).size,3,q.question);assert.ok(q.choices[q.correct]);assert.ok(q.why)
  }
@@ -125,7 +129,7 @@ test('conjuração, impacto único, réplicas do chefe, espera e migração dos 
  assert.equal(advanceCombat(s,1e12),false)
  assert.deepEqual(s.hp,last)
  for(const i of s.order){
-   const other=(i+1)%3
+   const other=(i+1)%4
    assert.ok(canAct(s,i))
    assert.throws(()=>send(s,other,'cast',{key:0}),RuleError)
    assert.throws(()=>send(s,other,'move',{pos:[0,2]}),RuleError)
@@ -144,7 +148,7 @@ test('conjuração, impacto único, réplicas do chefe, espera e migração dos 
  }
  assert.deepEqual(last,s.hp)
  const a=s.action
- assert.equal(a.actor,3)
+ assert.equal(a.actor,FOE)
  assert.equal(advanceCombat(s,a.impact-1),false)
  assert.ok(advanceCombat(s,a.impact));assert.equal(advanceCombat(s,a.impact),false)
  assert.ok(s.hp.every((hp,i)=>hp<last[i]))
@@ -158,17 +162,17 @@ test('conjuração, impacto único, réplicas do chefe, espera e migração dos 
 test('o aliado que assume uma vaga conclui a pergunta e inicia o turno',()=>{
  const s=newGame();s.players=ids.map(i=>pilot(i));beginLevel(s)
  s.quest.done=true
- for(const i of [0,2])send(s,i,'answer',{pos:crystalPos(s,i),choice:challenge(s,i).correct})
+ for(const i of [0,2,3])send(s,i,'answer',{pos:crystalPos(s,i),choice:challenge(s,i).correct})
  s.players[1].bot=true;s.captain=2;refresh(s)
  assert.equal(s.phase,'fight')
  assert.ok(canAct(s,2))
 })
 
-test('as três telas veem a mesma conjuração e o servidor confirma um impacto mesmo com consultas simultâneas',async t=>{
+test('as quatro telas veem a mesma conjuração e o servidor confirma um impacto mesmo com consultas simultâneas',async t=>{
  const talk=practiceRoom()
  t.mock.timers.enable({apis:['Date'],now:1760000000000})
  const {code}=await talk(1,'create',{seat:1})
- for(const i of [0,2])await talk(i,'join',{code,seat:i})
+ for(const i of [0,2,3])await talk(i,'join',{code,seat:i})
  const {game}=await talk(1,'start',{code})
  for(const task of itinerary(game))await talk(0,'explore',{code,epoch:game.epoch,...task})
  for(const i of ids)await talk(i,'answer',{epoch:game.epoch,code,pos:crystalPos(game,i),choice:challenge(game,i).correct})
@@ -184,12 +188,12 @@ test('as três telas veem a mesma conjuração e o servidor confirma um impacto 
  assert.match((await talk(1,'cast',early)).error,/entrada/)
  t.mock.timers.tick(introMs)
  assert.ok(canAct(s,1))
- for(const i of [...s.order,3]){
+ for(const i of [...s.order,FOE]){
    const before=s.bossHp
    const impacts=s.event
-   if(i!==3){
+   if(i!==FOE){
      const cmd={code,turn:s.turn,epoch:s.epoch,key:0,pos:s.pos[i],id:'msg-'+i}
-     const fail=await talk((i+1)%3,'cast',cmd)
+     const fail=await talk((i+1)%4,'cast',cmd)
      assert.match(fail.error,/sua vez/)
      const pressed=await Promise.all([talk(i,'cast',cmd),talk(i,'cast',cmd)])
      assert.deepEqual(pressed[0].game.action,pressed[1].game.action)
@@ -204,7 +208,7 @@ test('as três telas veem a mesma conjuração e o servidor confirma um impacto 
    t.mock.timers.setTime(a.impact)
    s=await all()
    assert.equal(s.event,impacts+1)
-   if(i===3)assert.equal(s.strikes,1)
+   if(i===FOE)assert.equal(s.strikes,1)
    else assert.equal(s.players[i].uses,1)
    assert.ok(s.action.applied)
    assert.ok(!ids.some(j=>canAct(s,j)))
@@ -212,7 +216,7 @@ test('as três telas veem a mesma conjuração e o servidor confirma um impacto 
    s=await all()
  }
  assert.ok(canAct(s,1));assert.equal(s.turn,2)
- assert.equal(s.event,4)
+ assert.equal(s.event,6)
  // Let all three clients race on both edges of the second life. A reconnect
  // at the impact must see the same HP without triggering another revival.
  let rises=0,retaliations=0,phases=0

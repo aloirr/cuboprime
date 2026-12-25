@@ -67,14 +67,14 @@
  #stage.five .c4{right:calc(2.55 * var(--a));bottom:calc(.665 * var(--a))}
  #stage.five .c4 b{font-size:clamp(.665rem,2.85vw,.825rem)}
 }
-@media(orientation:landscape) and (max-height:375px){
- #stage.duel .party{gap:3px;margin-top:5px}
- #stage.duel .party .member .face{--size:28px}
+@media(orientation:landscape) and (max-height:430px){
+ #stage.duel .party{display:grid;grid-template-columns:auto auto;gap:3px 5px;margin-top:4px}
+ #stage.duel .party .member{padding:3px 6px}
+ #stage.duel .party .member .face{--size:26px}
+ #stage.duel .party .member .meters{min-width:44px;width:44px}
+ #stage.duel .party .member .nameTag{font-size:.73rem}
 }
 @media(orientation:landscape) and (max-height:350px){
- #stage.duel .party{display:grid;grid-template-columns:auto auto;column-gap:5px}
- #stage.duel .member.self{grid-column:1/-1}
- #stage.duel .member:not(.self) .meters{min-width:46px;width:46px}
  #stage.duel #pad{bottom:calc(var(--bottom) + 1.7vh)}
 }
 @media(orientation:portrait) and (max-width:540px){

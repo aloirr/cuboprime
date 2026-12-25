@@ -1,3 +1,4 @@
+import {FOE} from '../src/content.js'
 import {magic} from '../src/magic.js'
 import {score,sweep,musicFor,battleFor} from './score.js'
 import {downbeat} from '../src/encounter.js'
@@ -110,27 +111,27 @@ export function conjure(a,now){
    }
    return
  }
- const notes=i===3?enemyMotifs[k]:magic[i][k].sound
+ const foe=i===FOE,notes=foe?enemyMotifs[k]:magic[i][k].sound
  if(lead+w<0)return
- const mist=i===2?5100:i===0?2540:i===1?807:438
+ const mist=i===2?5100:i===3?3480:i===0?2540:i===1?807:438
  sweep(ctx,master,Math.max(0,lead+w-.34),.471,138,mist,.129,.262)
  sweep(ctx,master,Math.max(0,lead+w-.038),.49,mist*1.7,170,i===2?.127:.152,.041)
- if(lead+w>.11)tone([53,39,68,38][i],Math.min(w,lead+w),.057,Math.max(0,lead),i%2?'triangle':'sine',i===3?-9:12)
+ if(lead+w>.11)tone([53,39,68,57,38][i],Math.min(w,lead+w),.057,Math.max(0,lead),i%2?'triangle':'sine',foe?-9:12)
  notes.forEach((n,j)=>{
    const when=lead+w*(.127+j*.751/notes.length)
-   if(when>=-.04)tone(n,.46+j*.068,i===1?.115:.086,Math.max(0,when),i===1||i===3?'triangle':'sine',i===1?-6:0)
+   if(when>=-.04)tone(n,.46+j*.068,i===1?.115:.086,Math.max(0,when),i===1||foe?'triangle':'sine',i===1?-6:0)
  })
  const gap=lead+w
- tone([76,64,92,60][i],(a.impact-a.start-a.wind)/1000+.1,.092,gap,'triangle',i===2?-21:-14)
+ tone([76,64,92,81,60][i],(a.impact-a.start-a.wind)/1000+.1,.092,gap,'triangle',i===2?-21:-14)
 }
 export function impact(i,k){
  if(silent||cinematic||document.hidden||!ctx)return
  music?.emphasis()
- const key=(i===3?enemyMotifs[k]:magic[i][k].sound).at(-1)
- const support=i===0&&[1,2,3].includes(k)
+ const foe=i===FOE,key=(foe?enemyMotifs[k]:magic[i][k].sound).at(-1)
+ const support=i===0&&[1,2,3].includes(k)||i===3&&(k===1||k===3)
  if(support)sweep(ctx,master,.024,.693,680,7241,.086,.129,2.31)
  else{
-   const stone=i===1&&k>=2||i===3&&(k===5||k===8)
+   const stone=i===1&&k>=2||foe&&(k===5||k===8)
    const storm=i===2&&k===3
    sweep(ctx,master,0,stone?.79:.481,stone?481:storm?7560:3200,159,stone?.46:.202,.013)
    sweep(ctx,master,.026,.674,i===2?1462:389,61,.28,.017)
@@ -140,7 +141,7 @@ export function impact(i,k){
  if(support)for(const x of [0,4,7,12])tone(64+x,1.04,.087,x*.016,'sine')
  else{
   tone(key,.51,.09,.019,'triangle',-10)
-  for(let j=0;j<(k===0?2:4);j++)tone((i===1||i===3?46:71)+j*3,.48,.062,j*.049,'triangle',i===2?-11:-17)
+  for(let j=0;j<(k===0?2:4);j++)tone((i===1||foe?46:71)+j*3,.48,.062,j*.049,'triangle',i===2?-11:-17)
  }
 }
 

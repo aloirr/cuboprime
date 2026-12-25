@@ -1,4 +1,5 @@
 import {T,mesh,group} from './kit.js'
+import {FOE} from '../src/content.js'
 import {forms} from '../src/forms.js'
 import {castColor} from '../src/magic.js'
 import {rng} from '../src/questions.js'
@@ -133,7 +134,7 @@ export function tempest(scene,n,{base,sun,rim,hemi,fill,ground}){
    }
    isLit=true
    const magicNow=shot&&castColor(s.action)
-   const hero=shot&&shot.actor!==3
+   const hero=shot&&shot.actor!==FOE
    const charging=shot&&shot.charge<1
    const strike=shot?Math.exp(-Math.abs(shot.hit)*7.44):0
    const charge=charging?shot.charge:0

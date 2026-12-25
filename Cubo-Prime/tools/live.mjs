@@ -7,12 +7,12 @@ import {timing} from '../src/magic.js'
 import {introLeft} from '../src/encounter.js'
 import {itinerary} from './routes.mjs'
 import {crystalPos} from '../src/cities.js'
-import {ids} from '../src/content.js'
+import {ids,FOE} from '../src/content.js'
 import {suggest,safeSpot,rank,stats} from '../src/game.js'
 import {challenge} from '../src/questions.js'
 const url=new URL(process.argv[2])
 const stages=Number(process.argv[3]||1)
-const tickets=[0,1,2,3].map(()=>randomBytes(24).toString('hex'))
+const tickets=[0,1,2,3,4].map(()=>randomBytes(24).toString('hex'))
 const r=await fetch(url,{signal:AbortSignal.timeout(14000)})
 const html=await r.text()
 console.log('HTTPS',r.status,new URL(r.url).hostname,html.match(/<title>(.*?)<\/title>/)?.[1])
@@ -37,16 +37,16 @@ const many=async(type,f)=>{await Promise.all(ids.map(i=>talk(i,type,{epoch:state
 try{
  const first=await talk(1,'create')
  code=first.code;assert.equal(code.length,8)
- const inspect=await talk(2,'inspect');assert.deepEqual(inspect.slots,[false,true,false])
- await Promise.all([talk(0,'join'),talk(2,'join')])
- await talk(3,'join',{seat:1},400)
- await talk(3,'poll',{},403)
+ const inspect=await talk(2,'inspect');assert.deepEqual(inspect.slots,[false,true,false,false])
+ await Promise.all([talk(0,'join'),talk(2,'join'),talk(3,'join')])
+ await talk(4,'join',{seat:1},400)
+ await talk(4,'poll',{},403)
  const resume=await talk(0,'join',{seat:1});assert.equal(resume.i,0)
- console.log('3 jogadores, reconexão e limite de vagas validados')
+ console.log('4 jogadores, reconexão e limite de vagas validados')
  state=(await talk(1,'start')).game
  for(let k=1;k<=stages;k++){
   assert.equal(state.phase,'walk');assert.equal(state.level,k)
-  for(const [j,extra] of itinerary(state).entries())state=(await talk(j%3,'explore',{epoch:state.epoch,...extra})).game
+  for(const [j,extra] of itinerary(state).entries())state=(await talk(j%4,'explore',{epoch:state.epoch,...extra})).game
   if(k<7)assert.ok(state.quest.done)
   await many('answer',i=>({pos:crystalPos(state,i),choice:challenge(state,i).correct}))
   assert.equal(state.phase,'fight')
@@ -68,9 +68,9 @@ try{
          assert.equal(game.bossHp,restoredLife(game))
          assert.equal(game.events.filter(e=>e.type==='revive').length,1)
        }
-     }else if(a.actor===3&&state.awakened){
+     }else if(a.actor===FOE&&state.awakened){
        assert.equal(a.rapid,true)
-       assert.equal(a.until-a.start,timing(3,a.key,0,true).total)
+       assert.equal(a.until-a.start,timing(FOE,a.key,0,true).total)
        fast++
        if(a.echo)counters++
      }
@@ -96,7 +96,7 @@ try{
   }
   assert.equal(state.phase,k===lastLevel?'end':'reward')
   assert.equal(forms,1);assert.ok(fast>0)
-  assert.deepEqual(ids.map(i=>stats(state,i).gear),[k>=8,k>=9,k>=7])
+  assert.deepEqual(ids.map(i=>stats(state,i).gear),[k>=8,k>=9,k>=7,k>=10])
   console.log('Fase',k,state.phase,'rodadas',state.turn,'formas',forms,'rápidos',fast,'contras',counters,'equipamentos',ids.map(i=>stats(state,i).gear),'ranking',rank(state).map(x=>x.score))
   if(k===lastLevel)break
   await many('ready')

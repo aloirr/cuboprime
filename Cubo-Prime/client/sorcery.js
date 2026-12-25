@@ -1,3 +1,4 @@
+import {FOE} from '../src/content.js'
 // Time is relative to the shared combat impact. Trails stop at the target
 // before it recoils. A counter uses only the heroes who already acted.
 const {sin,cos,PI,abs,max,min}=Math,T=2*PI
@@ -36,7 +37,7 @@ function spark(c,x,y,r,col){
  line(c,[[x-r,y],[x+r,y]],.19*r,col);line(c,[[x,y-r*1.6],[x,y+r*1.6]],.24*r,col)
 }
 export function spell(c,{origin,targets,actor,key,hue,time,flight,unit,rapid=false,echo=false}){
- const foe=actor===3,archer=actor===2,tank=actor===1,heal=actor===0&&key===1
+ const foe=actor===FOE,archer=actor===2,tank=actor===1,heal=actor===0&&key===1||actor===3&&key===3
  const [x,y]=origin,age=time+flight,p=clamp(age/max(.12,flight-.047)),q=clamp(1+age/.77),after=clamp(time/.57)
  const k=unit/100,alpha=c.globalAlpha
  if(!targets.length||time>.68||q<=0)return

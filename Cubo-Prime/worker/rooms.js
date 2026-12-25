@@ -22,7 +22,7 @@ async function handle(m,db){
  const key=await secret(ticket),now=Date.now()
  if(type==='create'){
    const i=m.seat
-   const v={game:newGame(crypto.getRandomValues(new Uint32Array(1))[0],i),occupied:[null,null,null]}
+   const v={game:newGame(crypto.getRandomValues(new Uint32Array(1))[0],i),occupied:ids.map(()=>null)}
    register(v,i,m,key)
    for(let a=0;a<3;a++){
     const pin=codeFor()
@@ -40,6 +40,7 @@ async function handle(m,db){
    const row=await db.prepare('SELECT revision, data FROM trio_rooms WHERE code = ? AND expires > ?').bind(hash,now).first()
    if(!row)return respond({error:absent},404)
    const {revision}=row,v=JSON.parse(row.data),s=v.game
+   while(v.occupied.length<ids.length)v.occupied.push(null)
    let i=v.occupied.indexOf(key)
    if(type==='voice'){
     if(i<0)return respond({error:absent},403)
@@ -51,10 +52,11 @@ async function handle(m,db){
    const view=type==='poll'&&i>=0&&m.mic?{voice:voiceView(v,i,m.mic,now)}:{}
    const current=s.action?.id
    const upgrading=s.journey!==version;heroic(s,now)
-   if(type==='inspect')return respond({slots:v.occupied.map(Boolean),i,level:s.level,phase:s.phase})
+   const openSlots=()=>ids.map(k=>s.phase==='lobby'?Boolean(v.occupied[k]):!s.players[k]||Boolean(v.occupied[k]))
+   if(type==='inspect')return respond({slots:openSlots(),i,level:s.level,phase:s.phase})
    if(type==='join'&&i<0){
      i=m.seat
-     check(valid(i)&&!v.occupied[i],'Esse herói já está ocupado. Escolha outro.')
+     check(valid(i)&&!v.occupied[i]&&(s.phase==='lobby'||Boolean(s.players[i])),'Esse herói já está ocupado. Escolha outro.')
      register(v,i,m,key)
    }else{
      if(i<0)return respond({error:'Seu lugar foi liberado. Entre novamente com o código.'},403)
@@ -79,10 +81,10 @@ async function handle(m,db){
        if(s.captain===j)s.captain=v.occupied.findIndex(Boolean)
        if(s.captain>=0)refresh(s,now)
      }else{
-       check(type!=='start'||v.occupied.every(Boolean)||m.allies===true,'Esperando os outros dois heróis.')
+       check(type!=='start'||v.occupied.some(Boolean),'Escolha pelo menos um herói.')
        // Only local solo campaigns can reassign the human player.
        check(!m.takeSeat)
-       if(type==='again'&&m.angel)check(i===0||s.players[0].bot)
+       if(type==='again'&&m.angel)check(i===0||!s.players[0]||s.players[0].bot)
        step(s,i,m,now)
      }
      }

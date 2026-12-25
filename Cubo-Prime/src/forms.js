@@ -1,3 +1,4 @@
+import {FOE} from './content.js'
 import {modelOf,encounter,isBeyond} from './saga.js'
 // Second forms use half of the maximum in this encounter, including a retry.
 export const forms=[
@@ -27,7 +28,7 @@ export function collapse(hit){
  return ease((hit+3.9)/.96)*(1-ease((hit+2.1)/1.76))
 }
 export const aliveAgain=(s,now)=>({
- kind:'form',actor:3,key:modelOf(s)-1,id:[s.epoch,s.turn,'rise'].join('.'),
+ kind:'form',actor:FOE,key:modelOf(s)-1,id:[s.epoch,s.turn,'rise'].join('.'),
  start:now,wind,length,impact:now+wind,until:now+wind+length,applied:false,
  target:s.pos.map(p=>p.slice()),zones:[]
 })

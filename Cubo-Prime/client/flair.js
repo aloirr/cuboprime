@@ -1,3 +1,4 @@
+import {FOE} from '../src/content.js'
 import {icon} from './widgets.js'
 import {modelOf} from '../src/saga.js'
 
@@ -20,7 +21,7 @@ export function guardian(s){
 export function cutIn(s){
  const {actor,key,echo}=s.action
  // The first technique shows the caster. Later, reserve the panel for finishers.
- if(actor===3||echo||!key||key<4&&s.turn!==1)return ''
+ if(actor===FOE||echo||!key||key<4&&s.turn!==1)return ''
  return '<div class="soulFlash soul'+actor+'" id="soulFlash" aria-hidden="true"><div></div><i></i></div>'
 }
 export function channelFrame(p){

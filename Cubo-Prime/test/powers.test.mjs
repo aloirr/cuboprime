@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {heroes,ids,bosses} from '../src/content.js'
+import {heroes,ids,FOE,bosses} from '../src/content.js'
 import {newGame,step,stats,pilot,beginLevel,advanceCombat,canAct,critical,RuleError} from '../src/game.js'
 import {forms,transforming,restoredLife} from '../src/forms.js'
 import {activeName,enemySpell,magic,threats,timing,shotTime} from '../src/magic.js'
@@ -18,13 +18,13 @@ function cast(s,key,now=10000){
  step(s,s.active,{type:'cast',epoch:s.epoch,turn:s.turn,key},now)
  return s.action
 }
-function allHeroes(s,keys=[0,0,0]){
+function allHeroes(s,keys=ids.map(()=>0)){
  for(const i of s.order){
    assert.ok(canAct(s,i))
    advanceCombat(s,cast(s,keys[i]).until)
  }
 }
-test('15 conjurações únicas, gestos antes do impacto e custo debitado uma só vez',()=>{
+test('20 conjurações únicas, gestos antes do impacto e custo debitado uma só vez',()=>{
  const names=new Set()
  for(const i of ids)for(const [key,sk] of heroes[i].skills.entries()){
   const s=arena(10,i),st=stats(s,i)
@@ -48,8 +48,10 @@ test('15 conjurações únicas, gestos antes do impacto e custo debitado uma só
   assert.equal(s.players[i].uses,1)
   assert.equal(s.bossHp,s.maxBoss-s.players[i].damage)
   if(sk.heal)assert.ok(s.hp.every((v,j)=>v===stats(s,j).hp-58+sk.heal))
+  if(sk.self)assert.equal(s.hp[i],Math.min(st.hp,st.hp-58+sk.self))
   if(sk.shield)assert.equal(s.shield,sk.shield)
   if(sk.rage)assert.equal(s.rage,sk.rage)
+  if(sk.focus)assert.equal(s.focus[i],sk.focus)
   if(sk.area)assert.ok(s.adds.every(v=>v<s.addHp))
   assert.ok(!advanceCombat(s,a.until-1))
   assert.ok(!canAct(s,s.order[1]))
@@ -57,7 +59,7 @@ test('15 conjurações únicas, gestos antes do impacto e custo debitado uma só
   assert.ok(canAct(s,s.order[1]))
   assert.equal(s.players[i].uses,1)
  }
- assert.equal(names.size,15)
+ assert.equal(names.size,20)
 })
 test('cada chefe conjura na vez dele e mantém as áreas avisadas até o impacto',()=>{
  const names=new Set()
@@ -67,7 +69,7 @@ test('cada chefe conjura na vez dele e mantém as áreas avisadas até o impacto
    const preview=enemySpell(s)
    allHeroes(s)
    const a=s.action
-   assert.equal(a.actor,3);assert.equal(a.key,level-1)
+   assert.equal(a.actor,FOE);assert.equal(a.key,level-1)
    assert.equal(activeName(s,heroes),preview);assert.equal(preview,threats[a.key].name)
    names.add(preview)
    assert.deepEqual(a.zones,zones)
@@ -77,7 +79,7 @@ test('cada chefe conjura na vez dele e mantém as áreas avisadas até o impacto
    assert.equal(s.strikes,1)
    assert.ok(s.hp.some((v,i)=>hp[i]>v))
    assert.deepEqual(a.zones,zones)
-   assert.equal(s.active,3)
+   assert.equal(s.active,FOE)
    advanceCombat(s,a.until)
    assert.equal(s.strikes,1);assert.ok(canAct(s,s.order[0]))
  }
@@ -102,7 +104,7 @@ test('um golpe decisivo encerra a animação antes da vitória ou da derrota',()
  advanceCombat(winner,a.until)
  assert.equal(winner.phase,'reward')
  const loser=arena(1);allHeroes(loser)
- loser.hp=[1,1,1]
+ loser.hp=[1,1,1,1]
  const b=loser.action
  advanceCombat(loser,b.impact)
  assert.equal(loser.phase,'fight')
@@ -141,9 +143,9 @@ test('cada chefe renasce uma vez com metade da vida, sem antecipar o prêmio nem
    for(const copy of [s,resume]){
       advanceCombat(copy,a.until)
       assert.equal(enemySpell(copy),forms[level-1].power)
-      if(killer<2)assert.ok(canAct(copy,copy.order[killer+1]))
+      if(killer<3)assert.ok(canAct(copy,copy.order[killer+1]))
       else{
-         assert.equal(copy.action.actor,3)
+         assert.equal(copy.action.actor,FOE)
          assert.equal(copy.action.rapid,true)
          advanceCombat(copy,copy.action.until)
          assert.ok(canAct(copy,copy.order[0]))
@@ -159,9 +161,9 @@ test('cada chefe renasce uma vez com metade da vida, sem antecipar o prêmio nem
  }
 })
 
-test('Trio finaliza a primeira forma em conjunto e não volta a aplicar dano quando o chefe ressurge',()=>{
+test('Equipe finaliza a primeira forma em conjunto e não volta a aplicar dano quando o chefe ressurge',()=>{
  const s=arena(4)
- for(const i of s.order.slice(0,2))advanceCombat(s,cast(s,1).until)
+ for(const i of s.order.slice(0,3))advanceCombat(s,cast(s,1).until)
  const last=cast(s,0)
  advanceCombat(s,last.impact)
  s.bossHp=1
@@ -169,9 +171,9 @@ test('Trio finaliza a primeira forma em conjunto e não volta a aplicar dano qua
  assert.ok(transforming(s));assert.equal(s.events.at(-1).type,'combo')
  advanceCombat(s,s.action.until)
  assert.equal(s.bossHp,restoredLife(s))
- assert.deepEqual(s.players.map(p=>p.combos),[1,1,1])
+ assert.deepEqual(s.players.map(p=>p.combos),[1,1,1,1])
  assert.ok(s.action.rapid);assert.ok(!s.action.echo)
- assert.equal(s.action.actor,3)
+ assert.equal(s.action.actor,FOE)
 })
 test('a segunda forma é mais forte, conjura mais depressa e intercala o contra-ataque',()=>{
  for(const {level} of bosses){
@@ -181,7 +183,7 @@ test('a segunda forma é mais forte, conjura mais depressa e intercala o contra-
      assert.equal(s.turn,turn)
      for(const i of s.order.slice(0,2))advanceCombat(s,cast(s,0,turn*30000).until)
      if(turn!==2){
-       const a=s.action,t=timing(3,a.key)
+       const a=s.action,t=timing(FOE,a.key)
        assert.ok(a.echo&&a.rapid);assert.equal(a.zones.length,2)
        assert.ok(a.until-a.start<t.total&&a.impact-a.start<t.hit&&a.wind<t.wind)
        const before=s.hp.slice(),i=s.order[2]
@@ -195,6 +197,8 @@ test('a segunda forma é mais forte, conjura mais depressa e intercala o contra-
      }
      assert.equal(s.action,null);assert.ok(canAct(s,s.order[2]))
      advanceCombat(s,cast(s,0,turn*30000+15000).until)
+     assert.ok(canAct(s,s.order[3]))
+     advanceCombat(s,cast(s,0,turn*30000+20000).until)
      assert.ok(s.action.rapid&&!s.action.echo)
      if(turn===1){
        const base=structuredClone(s)
@@ -239,7 +243,7 @@ test('O alcance da magia e os números seguem os alvos do turno',()=>{
  const s=arena(10)
  allHeroes(s)
  const a=s.action
- assert.equal(a.actor,3)
+ assert.equal(a.actor,FOE)
  assert.deepEqual(a.recipients,ids)
  const before=s.hp.slice()
  const near=shotTime(a,a.impact-45)
@@ -252,7 +256,7 @@ test('O alcance da magia e os números seguem os alvos do turno',()=>{
  assert.ok(harm.every((n,j)=>n>0&&n<=before[j]))
  assert.equal(shotTime(a,a.impact-120).hit,0)
  const other=arena(10)
- other.active=0;other.order=[0,1,2]
+ other.active=0;other.order=[0,1,2,3]
  const wave=cast(other,3)
  assert.deepEqual(wave.minions,[0,1])
 })

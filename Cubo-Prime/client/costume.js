@@ -31,7 +31,7 @@ export function costume(p){
  })
 }
 function velvet(id,gear){
- const colors=gear?[[ '#51accc','#ffffff','#6992c7'],['#111429','#048486','#160b24'],['#ffa521','#fff3a4','#e45d09']][id]:[['#132e75','#347df8','#090c38'],['#004431','#08995b','#051727'],['#801126','#fe391c','#740e30']][id]
+ const colors=gear?[['#51accc','#ffffff','#6992c7'],['#111429','#048486','#160b24'],['#ffa521','#fff3a4','#e45d09'],['#9b6bff','#f6edff','#532497']][id]:[['#132e75','#347df8','#090c38'],['#004431','#08995b','#051727'],['#801126','#fe391c','#740e30'],['#471d8a','#8a4dff','#1c0e42']][id]
  const tex=canvasTex((c,w)=>{
    const g=c.createLinearGradient(0,0,w,w)
    for(const [k,l] of [[0,2],[.2,0],[.49,1],[.72,0],[1,2]])g.addColorStop(k,colors[l])
@@ -76,17 +76,20 @@ function velvet(id,gear){
    }else if(id===1){
     path(0,'M256 143L271 206L327 220L270 234L256 301L242 234L184 220L242 206Z')
     disk(256,220,32,5)
+   }else if(id===3){
+    path(5,'M256 156L311 188V252L256 284L201 252V188Z')
+    path(3,'M256 156L256 284M201 188L311 252M311 188L201 252')
    }else for(let j=0;j<12;j++){
     c.save();c.translate(256,220);c.rotate(tau*j/12)
     path(0,'M-7 -30L0 -65L7 -30Z');c.restore()
    }
-   path(0,'M256 191L273 220L256 244L239 220Z',['#9ffbff','#9dffac','#ffff94'][id])
+   path(0,'M256 191L273 220L256 244L239 220Z',['#9ffbff','#9dffac','#ffff94','#e6c4ff'][id])
  },512)
  tex.anisotropy=4;tex.userData.disposable=true
  return tex
 }
 export function cape(p,id,gear){
- const len=[1.296,1.556,1.05][id],w=[.427,.524,.186][id]
+ const len=[1.296,1.556,1.05,1.38][id],w=[.427,.524,.186,.455][id]
  const rows=14,cols=22,pos=[],index=[],uv=[]
  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
    const f=i/cols,r=j/rows

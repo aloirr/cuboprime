@@ -7,11 +7,11 @@ const {challenge}=require('../src/questions.js')
 const {server}=require('./local-game.cjs')
 const capture=(p,scene)=>p.screenshot({path:'/tmp/anime-'+scene+'.jpg',quality:92})
 async function run(){
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  try{
  for(const n of [1,2,3,5]){
    const s=newGame(1321,1)
-   s.players=[0,1,2].map(i=>pilot(i,undefined,i!==1))
+   s.players=[null,pilot(1),null,null]
    s.level=n;s.completed=n-1;beginLevel(s)
    const p=await b.newPage({viewport:n%2?{width:390,height:844}:{width:844,height:390},isMobile:true,hasTouch:true})
    p.setDefaultTimeout(8500)

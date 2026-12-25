@@ -7,7 +7,7 @@ import {modelOf,encounter,terrainOf} from '../src/saga.js'
 import {formOf,transforming,collapse} from '../src/forms.js'
 import {critical,clamp,gearReady} from '../src/game.js'
 import {shotTime,castColor} from '../src/magic.js'
-import {ids,heroes} from '../src/content.js'
+import {activeIds,FOE,ids,heroes} from '../src/content.js'
 const art=path=>{const i=new Image();i.src=path;return i}
 const shade=['#28204e','#1c405e','#4f234a','#1c173b']
 function disc(c,x,y,r,col,border,w=1){
@@ -15,13 +15,19 @@ function disc(c,x,y,r,col,border,w=1){
  c.fillStyle=col;c.fill()
  if(border){c.strokeStyle=border;c.lineWidth=w;c.stroke()}
 }
-function portrait(c,a,actor,level,x,y,r){
+function portrait(c,a,actor,level,x,y,r,noronha){
+ if(actor===3){
+   if(!noronha?.naturalHeight)return
+   const w=noronha.naturalWidth/3,h=noronha.naturalHeight/3
+   c.drawImage(noronha,0,2*h,w,h,x-r,y-r,r*2,r*2)
+   return
+ }
  if(!a.naturalHeight)return
- const boss=actor===3,n=boss?level-1:actor,w=a.naturalWidth/(boss?5:3),h=a.naturalHeight/(boss?2:1)
+ const boss=actor===FOE,n=boss?level-1:actor,w=a.naturalWidth/(boss?5:3),h=a.naturalHeight/(boss?2:1)
  c.drawImage(a,w*(n%5),n>=5?h:0,w,h,x-r,y-r,r*2,r*2)
 }
 function guardian(c,atlas,s,x,y,r,t,grow=0){
- if(!s.awakened&&grow===0)return portrait(c,atlas,3,modelOf(s),x,y,r)
+ if(!s.awakened&&grow===0)return portrait(c,atlas,FOE,modelOf(s),x,y,r)
  const {color,trim}=formOf(s)
  c.save();c.translate(x,y)
  c.shadowBlur=Math.min(27,r*.31);c.shadowColor=color
@@ -35,11 +41,11 @@ function guardian(c,atlas,s,x,y,r,t,grow=0){
  }
  c.restore()
  if('filter' in c)c.filter='hue-rotate('+(51+s.level*26)+'deg) saturate(1.47)'
- portrait(c,atlas,3,modelOf(s),0,0,r*1.09)
+ portrait(c,atlas,FOE,modelOf(s),0,0,r*1.09)
  c.restore()
 }
-function invocation(c,s,clock,W,H,u,loc,atlas){
- const {actor:i,key:k,charge:q,release:f,hit}=shotTime(s.action,clock),foe=i===3
+function invocation(c,s,clock,W,H,u,loc,atlas,noronha){
+ const {actor:i,key:k,charge:q,release:f,hit}=shotTime(s.action,clock),foe=i===FOE,team=activeIds(s)
  const color=castColor(s.action)
  const enemy=[0,-6.76],from=loc(foe?enemy:s.action.target[i]),toward=loc(enemy)
  const radius=Math.min(W,H)*.279
@@ -61,7 +67,7 @@ function invocation(c,s,clock,W,H,u,loc,atlas){
   const rr=r*(foe?1.266:1)
   if(!foe){disc(c,0,0,rr,'#151c37',color);c.clip()}
   if(foe)guardian(c,atlas,s,0,0,rr,q)
-  else portrait(c,atlas,i,s.level,0,0,rr)
+  else portrait(c,atlas,i,s.level,0,0,rr,noronha)
   c.restore();return
  }
  const fraction=Math.min(1,f*s.action.length/(s.action.impact-s.action.start-s.action.wind))
@@ -80,13 +86,13 @@ function invocation(c,s,clock,W,H,u,loc,atlas){
    disc(c,0,0,r*.781,color+'39',color,2.1)
    c.restore()
  }
- const targets=foe?(s.action.recipients||ids).map(i=>loc(s.action.target[i])):[toward,...(s.action.minions||[]).map(j=>loc([j?5.1:-5.1,-4.43]))]
+ const targets=foe?(s.action.recipients||team).map(j=>loc(s.action.target[j])):[toward,...(s.action.minions||[]).map(j=>loc([j?5.1:-5.1,-4.43]))]
  if(!foe&&i===0&&[1,2,3].includes(k)){
-   s.action.target.forEach(p=>{
-     const [x,y]=loc(p)
+   team.forEach(j=>{
+     const [x,y]=loc(s.action.target[j])
      c.globalAlpha=pulse
      if(k===2){
-       const hex=Array.from({length:7},(_,j)=>[x+u*1.44*Math.sin(tau*j/6),y+u*1.77*Math.cos(tau*j/6)])
+       const hex=Array.from({length:7},(_,m)=>[x+u*1.44*Math.sin(tau*m/6),y+u*1.77*Math.cos(tau*m/6)])
        ribbon(hex,u*.108)
      }else{
        const y0=y-u*(1+f*1.6)
@@ -117,7 +123,7 @@ function invocation(c,s,clock,W,H,u,loc,atlas){
    if(hit>-.127){
      const r=u*(foe?1.65:k===4?3.13:2.175)*Math.min(1.12,(.127+hit)*4)
      nova(target,r,12+2*(k%5),5*f)
-     if(i===1||foe&&(k===1||k===6)){
+     if(i===1||i===3||foe&&(k===1||k===6)){
        for(const side of [-1,1])ribbon([[x-.78*r,y+r*side],[x+.78*r,y-r*side]],Math.max(1,r*.129),side===1?color:'#fff')
      }
    }
@@ -129,7 +135,7 @@ export class Vista{
   if(anime)this.anime=new AnimeWorld()
   this.canvas=canvas;this.ctx=canvas.getContext('2d')
   this.portraits=art('/avatares.webp');this.city=art('/reinos.webp')
-  this.villains=art('/guardioes.webp');this.scene=true
+  this.villains=art('/guardioes.webp');this.noronha=art('/noronha.webp');this.scene=true
  }
  dispose(){}
  damagePosition(i,pos){
@@ -234,7 +240,7 @@ export class Vista{
       const h=1-Math.min(1,Math.max(0,(entry-.63)/.32)),slim=W/H<1.13
       const targetX=slim?W*.5:W*.703,targetY=slim?H*.405:H*.495
       const bw=Math.min(slim?W*.47:W*.247,H*.411)
-      if(this.villains.naturalHeight)portrait(c,this.villains,3,modelOf(s),bx+(targetX-bx)*h,by+(targetY-by)*h,2.478*R*(1-h)+bw*h)
+      if(this.villains.naturalHeight)portrait(c,this.villains,FOE,modelOf(s),bx+(targetX-bx)*h,by+(targetY-by)*h,2.478*R*(1-h)+bw*h)
       if(h>.211)return
     }
     if(!anime&&this.villains.naturalHeight){if(entry==null)guardian(c,this.villains,s,bx,by,2.478*R,t)}
@@ -243,7 +249,7 @@ export class Vista{
   }else if(s.phase==='portal'){
     disc(c,...loc([0,-4]),R*1.66,'#5631d8','#75fff8',4)
     text('✦',ox,oy-4*v+6,'white')
-  }else if(!investigating(s))for(let j of ids){
+  }else if(!investigating(s))for(let j of activeIds(s)){
    if(s.solved[j])continue
    const [x,y]=loc(crystalPos(s,j))
    const rise=tour?.rises[j]??1
@@ -274,15 +280,18 @@ export class Vista{
   if(goal){
    disc(c,...loc(goal),5,'#ffd58155','#ffe582',1.4)
   }
-  for(const j of [...ids.filter(j=>j!==i),i]){
-    const pt=greet?[(j-1)*2.27,20+Math.max(0,4-arrival*1.354)]:j===i?pos:city&&s.players[j].bot?besideLeader(s,pos,(j+3-i)%3===1?-1:1):s.pos[j]
+  const team=activeIds(s)
+  for(const j of [...team.filter(k=>k!==i),i]){
+    if(!s.players[j])continue
+    const slot=team.indexOf(j),center=(team.length-1)/2
+    const pt=greet?[(slot-center)*2.27,20+Math.max(0,4-arrival*1.354)]:j===i?pos:city&&s.players[j].bot?besideLeader(s,pos,(j+4-i)%2===1?-1:1):s.pos[j]
     const [x,y]=loc(pt),r=R*(j===i?1:.81)
     if(anime){
-      this.anime.hero(c,s,j,x,y,height*[.94,1,.84][j],j===i,now,walk,pt[0]*u,pt[1]*v)
+      this.anime.hero(c,s,j,x,y,height*[.94,1,.84,.98][j],j===i,now,walk,pt[0]*u,pt[1]*v)
       continue
     }
     c.save()
-    const hit=fight&&s.action?.actor===3&&s.action.applied&&s.events.at(-1)?.harm?.[j]
+    const hit=fight&&s.action?.actor===FOE&&s.action.applied&&s.events.at(-1)?.harm?.[j]
     const low=fight&&critical(s,j)&&s.action?.actor!==j
     const recoil=hit?Math.sin(Math.PI*clamp((now-s.action.impact)/482,0,1)):0
     c.translate(x,y+r*((low?.26:0)+.57*recoil))
@@ -291,11 +300,11 @@ export class Vista{
     if(gearReady(s,j)){c.shadowColor='#ffda68';c.shadowBlur=24;disc(c,x,y,r+4,'#ffed8a','#ffda68',4);c.shadowBlur=0}
     if(j===i)disc(c,x,y,r+7,'#39778339','#ffe5a6',2)
     disc(c,x,y,r,'#112141',low?'#ff394b':heroes[j].color,4);c.clip()
-    portrait(c,a,j,s.level,x,y,r)
+    portrait(c,a,j,s.level,x,y,r,this.noronha)
     if(recoil)disc(c,x,y,r,'rgba(255,59,42,'+.55*recoil+')')
     c.restore()
   }
   if(fight&&s.action&&anime)this.anime.cast(c,s,now,loc,height)
-  else if(fight&&s.action)invocation(c,s,now,W,H,u,loc,s.action.actor===3?this.villains:this.portraits)
+  else if(fight&&s.action)invocation(c,s,now,W,H,u,loc,s.action.actor===FOE?this.villains:this.portraits,this.noronha)
  }
 }

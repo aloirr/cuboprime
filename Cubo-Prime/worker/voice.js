@@ -1,3 +1,4 @@
+import {ids} from '../src/content.js'
 import {check,valid} from '../src/game.js'
 
 // O áudio não passa pelo servidor. Guardamos a chave pública temporária
@@ -21,12 +22,16 @@ export function voiceView(room,i,key,now){
 export function updateVoice(room,i,m,now){
  const {key,op,to,packet}=m
  check(typeof key==='string'&&/^B[A-Za-z0-9+/]{86}=$/.test(key),'Chave de voz inválida.')
+ if(room.voice){
+  while(room.voice.length<ids.length)room.voice.push(null)
+  for(const p of room.voice)if(p)while(p.out.length<ids.length)p.out.push(null)
+ }
  for(const [j,p] of (room.voice||[]).entries())if(p&&!active(p,now))dropVoice(room,j)
  if(op==='open'){
   check(!room.voice?.some(p=>p?.key===key))
   dropVoice(room,i)
-  room.voice??=[null,null,null]
-  room.voice[i]={key,until:now+60000,out:[null,null,null]}
+  room.voice??=ids.map(()=>null)
+  room.voice[i]={key,until:now+60000,out:ids.map(()=>null)}
   return
  }
  const self=room.voice?.[i]

@@ -22,7 +22,7 @@ async function offline(){
   await p.screenshot({path:'qa/sem-rede.png'})
   await tap('local')
   await tap('pickShare')
-  assert.equal(await p.locator('[data-do="seat"]:visible').count(),3)
+  assert.equal(await p.locator('[data-do="seat"]:visible').count(),4)
   await tap('pick')
   await p.locator('#story canvas').waitFor()
   await tap('skipFilm')
@@ -32,9 +32,9 @@ async function offline(){
   const before=await p.evaluate(()=>{
    window.cuboGuardar()
    const game=JSON.parse(localStorage.getItem('cp_local'))
-   return [game.mode,game.s.level,game.s.relay,game.s.players.filter(v=>!v.bot).length,game.s.seed]
+   return [game.mode,game.s.level,game.s.relay,game.s.players.filter(v=>v&&!v.bot).length,game.s.seed]
   })
-  assert.deepEqual(before.slice(0,4),['share',1,true,3])
+  assert.deepEqual(before.slice(0,4),['share',1,true,4])
   await p.reload()
   await tap('continue')
   await p.locator('.radar').waitFor()

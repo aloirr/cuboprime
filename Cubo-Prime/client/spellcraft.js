@@ -1,3 +1,4 @@
+import {FOE} from '../src/content.js'
 import {T,pi,tau,S,C,sides,v} from './shape.js'
 import {brush,corona} from './lightbrush.js'
 import {forms} from '../src/forms.js'
@@ -11,7 +12,7 @@ const fade=(x,d=.15)=>ease(x/d)*ease((1-x)/d)
 const tint=x=>new T.Color(x)
 const ivory=tint('#fff9db'),sun=tint('#ffb51e'),teal=tint('#23ffd4'),sea=tint('#58d8ff')
 const red=tint('#ff5222'),purple=tint('#aa41ff'),pink=tint('#ff3cab'),lime=tint('#abff46')
-const accents=[[sun,sun,sea,teal,sun],[teal,sun,red,lime,pink],[red,ivory,sun,teal,red],
+const accents=[[sun,sun,sea,teal,sun],[teal,sun,red,lime,pink],[red,ivory,sun,teal,red],[purple,teal,sea,sun,pink],
  [sun,purple,sea,teal,sun,lime,pink,sea,red,pink]]
 const wingColors=[sun,sea,ivory]
 export const bossCenters=[5.438,3.074,4.776,4.11,4.898,3.96,3.357,4.37,4.061,4.19]
@@ -25,7 +26,7 @@ function seeds(j){
 }
 function starfield(ctx,u,f,tip){
  const {actor,key,color,accent,spark,trail,origin,seeds,mode,tier,head,eco}=ctx
- const foe=actor===3,scale=foe?2.61:1
+ const foe=actor===FOE,scale=foe?2.61:1
  const x=origin.x,y=head,z=origin.z
  const burst=1-ease(f/.124),k=ease(u/.649)*burst
  if(k<=.001)return
@@ -59,7 +60,7 @@ function starfield(ctx,u,f,tip){
      },19)
    }
  }
- if(actor===2||mode==='prism'||mode==='clock'||mode==='vortex'||mode==='moon'){
+ if(actor===2||actor===3||mode==='prism'||mode==='clock'||mode==='vortex'||mode==='moon'){
    // Astral orbits. A small star leads each trail.
    for(let j=0;j<(key===4?4:3);j++){
     const axis=.231+.86*j+u*.36,rot=j*1.91+u*3.79
@@ -269,8 +270,27 @@ function kinetic(ctx,f,hit){
        spark(x,1.42,z,color,3.491,3.491,0,fade(h),2)
      }
    }else singularity(ctx,a,1.85,t,light)
+ }else if(i===3){
+   if(k===0){
+     for(let j=0;j<4;j++)swoop(j,j%2?accent:color,j<2?.21:.09,(j-1.5)*.92,.62*C(j*1.7),.035*j)
+   }else if(k===1){
+     for(let j=0;j<6;j++){
+       const rot=j*tau/6+f*3.9
+       trail(j%2?sun:color,.18,light*.88,(p,u)=>p.set(o.x+1.35*C(rot+u*2.4),.16+2.6*u,o.z+1.35*S(rot+u*2.4)))
+     }
+     swoop(0,sun,.26,0,.95)
+   }else if(k===2){
+     for(let j=0;j<8;j++){
+       const x=-4.4+j*1.26,h=clamp((f-j*.045)/.52)
+       if(h<=0||h>=1)continue
+       trail(j%2?teal:color,.16,fade(h),(p,u)=>p.set(x+.35*S(u*9+j),.14+6.8*u,a.z+.42*(j%3-1)),20)
+       spark(x,.8+3.2*h,a.z,sun,1.9,1.9,h*pi,fade(h),2)
+     }
+   }else if(k===3){
+     for(let j=0;j<4;j++)trail(j%2?sun:color,.15,light*.85,(p,u)=>p.set(o.x+.95*C(j*1.57+f*4+u*3),.12+2.3*u,o.z+.95*S(j*1.57+f*4+u*3)))
+   }else singularity(ctx,a,1.98,t,light)
  }
- if(i===2&&(k===1||k>=3)||i===1&&(k===2||k===4)||i===0&&k===4){
+ if(i===2&&(k===1||k>=3)||i===3&&(k===1||k>=3)||i===1&&(k===2||k===4)||i===0&&k===4){
    for(let j=0;j<2;j++)swoop(j,color,.164,j?1.74:-1.74,2.534,j*.183)
  }
 }
@@ -278,7 +298,7 @@ function uFlame(p){return .78*S(9*p)}
 
 function singularity(ctx,center,radius,f,light){
  const {actor,trail,spark,fire,seeds,color,accent,camera}=ctx
- const dark=actor!==2
+ const dark=actor!==2&&actor!==3
  const e=dark?ease(f*2.24)*(1-ease((f-.574)*3.37)):ease(f*1.85)*(1-ease((f-.56)*2.92))
  const r=radius*Math.max(.011,e)
  if(fire)fire(center,r,f,light,camera)
@@ -397,20 +417,20 @@ function foeRelease(ctx,f){
 
 // Distinct, short impact silhouettes. The enemy's burst stays inside each real hazard.
 function impact(ctx,point,sz,hit,index){
- const {actor:i,key:k,color,accent,trail,spark,seeds,eco,mode}=ctx
+ const {actor:i,key:k,color,accent,trail,spark,seeds,eco,mode}=ctx,foe=i===FOE
  const {x,y,z}=point
- const healing=i===0&&k===1
+ const healing=i===0&&k===1||i===3&&k===3
  const fall=i===1&&[2,3].includes(k)||mode==='quake'||mode==='meteor'
  const lightning=i===2&&k===3
  const t=clamp((hit+.063)/.691),r=ease((hit+.085)/.33)
- const bright=fade(t,.08)*(1-ease((t-.241)/.687))*(i===0&&k===4?.45:i===2&&k===4?.47:i===3&&ctx.zones.length>1?.679:.95)
+ const bright=fade(t,.08)*(1-ease((t-.241)/.687))*(i===0&&k===4?.45:i===2&&k===4?.47:foe&&ctx.zones.length>1?.679:.95)
  if(!bright)return
  const q=sz*(.067+.933*r)
  const angle=healing?0:i===1&&k===0?.53:lightning?.328:-.06
  spark(x,y,z+.19,color,4.81*q,4.266*q,.04,bright*.563,2)
  spark(x,y,z+.121,ivory,6*q,.761*q,angle,bright*.834)
  if(t<.52)spark(x,y,z+.387,accent,2.9*q,1.95*q,angle+pi*.5,bright*.685)
- const count=healing?25:i===3&&index?32:eco?58:94
+ const count=healing?25:foe&&index?32:eco?58:94
  for(let j=0;j<count;j++){
    const {angle:a,offset,speed,depth,power}=seeds[j]
    const delay=offset*.095,d=clamp((hit+.061-delay)/(.368+power*.311)),alpha=fade(d,.117)
@@ -426,29 +446,29 @@ function impact(ctx,point,sz,hit,index){
    else if(healing||fall)spark(xx,yy,zz,ink,size*.64,size*1.534,a+2.71*d,alpha,healing?3:1)
    else spark(xx,yy,zz,ink,.24*size,size*(1.433+(1-d)*3.7),a-pi/2,alpha,1)
  }
- if(i===3&&index>1)return
- const distance=q*(i===3?1.439:2.412)
+ if(foe&&index>1)return
+ const distance=q*(foe?1.439:2.412)
  for(let j=0;j<4;j++){
    const level=j*pi/2+1.782*t
    trail(j%2?color:accent,.185*sz,bright*.77,(p,u)=>{
      const a=level+u*1.772,w=distance*(1+.016*S(u*12.47))
-     if(fall||healing||i===3)p.set(x+C(a)*w,.163+.573*t,z+w*S(a))
+     if(fall||healing||foe)p.set(x+C(a)*w,.163+.573*t,z+w*S(a))
      else p.set(x+C(a)*w,y+S(a)*w*.81,z+w*.33*C(a))
    },18)
  }
 }
-export function spellcraft(root,action,start,aim,eco){
- const {actor,key,target,zones}=action,foe=actor===3
+export function spellcraft(root,action,start,aim,eco,allies=action.target){
+ const {actor,key,target,zones}=action,foe=actor===FOE
  const {trail,spark,commit}=brush(root,eco)
  const spec=foe?threats[key]:magic[actor][key]
  const stain=tint(castColor(action))
- const voidMagic=actor===1&&key===4||foe&&key===9
+ const voidMagic=(actor===1||actor===3)&&key===4||foe&&key===9
  const mode=voidMagic?'void':actor===2&&(key===2||key===4)?'flare':null
  const origin=start.clone(),dest=aim.clone()
  if(foe)origin.y=bossCenters[key]
  const strike=(action.impact-action.start-action.wind)/action.length
- const tier=actor===3?key>=6?1:.61:key*.25
- const ctx={actor,key,echo:action.echo,recipients:action.recipients||[],team:target,origin,aim:dest,zones,eco,tier,strike,head:foe?origin.y:actor===2?1.389:1.654,
+ const tier=foe?key>=6?1:.61:key*.25
+ const ctx={actor,key,echo:action.echo,recipients:action.recipients||[],team:allies,origin,aim:dest,zones,eco,tier,strike,head:foe?origin.y:actor===2?1.389:1.654,
     mode:spec.shape,color:stain,accent:action.rapid?tint(forms[key].trim):accents[actor][key],seeds:seeds(actor*11+key),spark,trail,fire:mode?corona(root,mode,stain):null}
  const marks=foe?zones.filter(p=>!p.band).map(p=>[v(p.x,1.31,p.z),p.r*.671]):[[dest,1.088+.494*tier]]
  if(foe&&!action.echo)for(const i of ctx.recipients){

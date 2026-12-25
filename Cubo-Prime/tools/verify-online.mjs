@@ -21,7 +21,7 @@ for(const item of ['scope','id','start_url'])assert.equal(manifest[item],root)
 for(const icon of manifest.icons)assert.ok(file(icon.src).length>0)
 for(const match of file(folder+'styles.css').toString().matchAll(/url\(([^)]+)\)/g))assert.ok(file(match[1]).length>0)
 const script=file(folder+'app.js').toString()
-for(const name of ['musica/','thathyany.webp','elenco.webp','jardins.mp4','moradores.webp'])assert.ok(script.includes(folder+name))
+for(const name of ['musica/','thathyany.webp','noronha.webp','elenco.webp','jardins.mp4','moradores.webp'])assert.ok(script.includes(folder+name))
 const events={},cache=new Map()
 let count=0
 const self={crypto,location:{origin:publicOrigin},clients:{async claim(){}},addEventListener:(n,cb)=>events[n]=cb,

@@ -81,7 +81,7 @@ try{
  base=join(dest,'salas.sqlite')
  await start()
  const snap=await talk(1,'poll')
- assert.deepEqual(snap.slots,[true,true,true])
+ assert.deepEqual(snap.slots,[true,true,true,false])
  assert.equal((await talk(0,'start')).game.phase,'walk')
  for(const i of [2,1,0])await talk(i,'leave')
  console.log('Pacote independente. APK, vídeo parcial, jogo, três jogadores e restauração das salas após reinício OK.')

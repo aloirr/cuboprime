@@ -18,7 +18,7 @@ export function journey({bits=0,seed=239,cap=1,people=ids,shopping=false,until=l
    visit()
    const j=s.path.length,chosen=(bits>>j)&1
    assert.equal(s.level,forks[j].after)
-   for(const [k,i] of people.entries())go(i,'vote',{key:people.length===3&&k===0?1-chosen:chosen})
+   for(const [k,i] of people.entries())go(i,'vote',{key:people.length>=3&&k===0?1-chosen:chosen})
    assert.equal(s.path[j],forks[j].options[chosen].seal)
  }
  if(resume){go(cap,'revisit',{key:resume.fork});resolveChoice()}

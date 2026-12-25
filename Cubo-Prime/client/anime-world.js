@@ -4,7 +4,7 @@ import {modelOf,regionOf} from '../src/saga.js'
 import {designFor,shopLabel,landmarks,shadeTrees,goods,pigments} from '../src/cities.js'
 import {formOf,collapse,transforming} from '../src/forms.js'
 import {shotTime,castColor} from '../src/magic.js'
-import {heroes,ids} from '../src/content.js'
+import {heroes,ids,activeIds,FOE} from '../src/content.js'
 import {pointColor,symbol} from './guide.js'
 import {critical} from '../src/game.js'
 
@@ -48,12 +48,14 @@ export class AnimeWorld{
    this.party=image('/elenco.webp');this.people=image('/moradores.webp')
    this.market=image('/feira.webp');this.arena=image('/arena.webp')
    this.bird=image('/fenix.webp');this.foes=image('/feras.webp')
+   this.noronha=image('/noronha.webp')
    this.steps=ids.map(()=>({cycle:0,flip:false}))
    this.calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  }
  background(c,s,city,W,H,ox,oy,u,v,t,loc,scenery,tour){
    if(s.angel&&!this.angel)this.angel=image('/thathyany.webp')
    if(s.angel&&!ready(this.angel))return false
+   if(s.players?.[3]&&!ready(this.noronha))return false
    if(!ready(this.party)||!ready(this.people)||!ready(this.market)||!ready(this.arena)||!ready(this.foes)||!ready(this.bird))return false
    const field=city||regionOf(s)
    if(field!==1&&ready(scenery)){
@@ -140,7 +142,7 @@ export class AnimeWorld{
    step.last=[wx,wy]
    if(run){step.cycle+=dist/(h*172/300);if(abs(dx)>.08)step.flip=dx<0}
    const active=a?.actor===j,hit=a?shotTime(a,now).hit:0
-   const damaged=a?.actor===3&&a.applied&&s.events.at(-1)?.harm?.[j]
+   const damaged=a?.actor===FOE&&a.applied&&s.events.at(-1)?.harm?.[j]
    const recoil=damaged?sin(PI*clamp(hit/.42)):0
    const attack=active?shotTime(a,now):null
    const pose=active?attack.charge<.88?3:4:run?1:0
@@ -157,14 +159,18 @@ export class AnimeWorld{
      const frame=active?(pose===3?1:2):run?[3,4,5,4][Math.floor(step.cycle*8)%4]:low?7:0
      const hover=this.calm?0:.033*sin(now*.004)
      tile(c,this.angel,frame,3,3,0,-h*(.56+hover-.11*recoil),h*1.18)
+   }else if(j===3&&ready(this.noronha)){
+     if(walking&&step.flip)c.scale(-1,1)
+     const frame=active?(pose===3?1:2):run?[3,4,5,4][Math.floor(step.cycle*8)%4]:low?7:0
+     tile(c,this.noronha,frame,3,3,0,-h*(.52-.11*recoil),h*1.14)
    }else adventurer(c,this.party,j,0,h*recoil*.11,h,pose,walking?step.flip:j===2,step.cycle)
    c.restore()
    if(controlled&&walking)tag(c,x,y-h-10,'▼',color,12)
  }
  creature(c,s,x,y,r,t,now){
-   const n=modelOf(s),a=s.action,form=transforming(s),cast=a?.actor===3&&!form
+   const n=modelOf(s),a=s.action,form=transforming(s),cast=a?.actor===FOE&&!form
    const hit=a?shotTime(a,now).hit:0,down=form?collapse(hit):0
-   const hurt=a&&a.actor!==3&&hit>=0&&hit<.33
+   const hurt=a&&a.actor!==FOE&&hit>=0&&hit<.33
    const flap=[0,1,2,1][Math.floor(t*6)%4]
    const frame=down>.68?5:down>.1||hurt?4:cast&&hit>-.63?3:flap
    const height=r*(s.awakened?1.15:1)
@@ -182,15 +188,15 @@ export class AnimeWorld{
    if(form)spell(c,{origin:[x,y+r*.4],targets:[[x,y]],actor:0,key:4,hue:formOf(s).color,time:hit,flight:1.18,unit:r*.52})
  }
  cast(c,s,now,loc,unit){
-   const a=s.action,foe=a.actor===3
+   const a=s.action,foe=a.actor===FOE,team=activeIds(s)
    const heroPoint=i=>{const [x,y]=loc(a.target[i]);return [x,y-unit*.56]}
    const boss=loc([0,-6.76])
-   const targets=foe?(a.recipients||ids.filter(i=>!a.echo||s.used[i]!==null)).map(heroPoint):[boss,...(a.minions||[]).map(i=>loc([i?5.1:-5.1,-4.43]))]
+   const targets=foe?(a.recipients||team.filter(i=>!a.echo||s.used[i]!==null)).map(heroPoint):[boss,...(a.minions||[]).map(i=>loc([i?5.1:-5.1,-4.43]))]
    const origin=foe?boss:heroPoint(a.actor)
    const {hit}=shotTime(a,now)
    spell(c,{origin,targets,actor:a.actor,key:a.key,hue:castColor(a),time:hit,flight:(a.impact-a.start-a.wind)/1000,unit,rapid:a.rapid,echo:a.echo})
    if(a.actor===0&&[1,2,3].includes(a.key)&&hit>=-.1&&hit<.52){
-    for(const i of ids){
+    for(const i of team){
      const [x,y]=heroPoint(i),r=unit*(.25+.35*clamp((hit+.1)*4))
      ellipse(c,x,y,r,r,'#65ffc83d',castColor(a),3)
      tag(c,x,y,a.key===2?'◆':'+','#8effde',20)

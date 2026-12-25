@@ -19,8 +19,8 @@ export function importar(arquivo,dir,quantidade,sha){
   assert.ok(Number.isSafeInteger(revision)&&revision>0&&Number.isSafeInteger(expires)&&expires>0)
   assert.ok(typeof data==='string')
   const {game,occupied}=JSON.parse(data)
-  assert.ok(Array.isArray(occupied)&&occupied.length===3&&occupied.every(s=>s===null||hash(s)))
-  assert.ok(Array.isArray(game.players)&&game.players.length===3&&typeof game.phase==='string')
+  assert.ok(Array.isArray(occupied)&&[3,4].includes(occupied.length)&&occupied.every(s=>s===null||hash(s)))
+  assert.ok(Array.isArray(game.players)&&game.players.length===occupied.length&&typeof game.phase==='string')
  }
  mkdirSync(dir,{mode:0o700})
  const db=new DatabaseSync(join(dir,'salas.sqlite'))

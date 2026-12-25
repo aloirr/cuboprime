@@ -21,14 +21,14 @@ function lock(head,color,r,...points){
  mesh(head,geo,color)
 }
 
-function cropped(head,skin){
+function cropped(head,skin,nerd=false){
  // Follow the temples and dip at the nape. Blend the short undercut into skin.
  const cap=new T.SphereGeometry(1,28,12,0,tau,0,pi/2)
  const pos=cap.attributes.position,colors=[]
- const dark=new T.Color('#251b24'),light=new T.Color(skin)
+ const dark=new T.Color(nerd?'#4a2c1f':'#251b24'),light=new T.Color(skin)
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
-  const edge=-.14+.465*z
+  const edge=(nerd?-.21:-.14)+.465*z
   const angle=(pi/2-Math.asin(y))*(1-edge)
   const w=S(angle)/Math.max(.0001,Math.hypot(x,z))
   const h=C(angle)
@@ -39,18 +39,23 @@ function cropped(head,skin){
  cap.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  cap.computeVertexNormals()
  mesh(head,cap,'white')
- egg(head,0,.395,-.02,.47,.258,.442,'#201625')
+ egg(head,0,.395,-.02,.47,.258,.442,nerd?'#42261a':'#201625')
+ const shadeA=nerd?'#5b3625':'#2b1c25',shadeB=nerd?'#784831':'#39232a'
  for(const [count,ring,y,r] of [[11,.383,.332,.146],[8,.235,.529,.153],[4,.1,.594,.122]]){
   for(let j=0;j<count;j++){
    const a=j*tau/count+y*3,offset=.039*S(2.4*j)+.048*C(a),point=(turn,h,d)=>[S(a+turn)*d,h+offset,C(a+turn)*d-.012]
-   lock(head,j%3?'#2b1c25':'#39232a',r,point(-.31,y,ring*.74),point(-.12,y+.038,ring),
+   lock(head,j%3?shadeA:shadeB,r,point(-.31,y,ring*.74),point(-.12,y+.038,ring),
     point(.13,y-.028,ring+.041),point(.27,y-.079,ring-.012))
   }
+ }
+ if(nerd){
+  lock(head,shadeB,.138,[-.21,.47,.24],[-.05,.62,.34],[.16,.66,.31],[.31,.58,.21])
+  lock(head,shadeA,.122,[-.31,.43,.18],[-.18,.57,.29],[.04,.61,.28])
  }
 }
 
 export function hairstyle(head,id,skin){
- if(id===1)return cropped(head,skin)
+ if(id===1||id===3)return cropped(head,skin,id===3)
  const kid=id===2
  const dark=kid?'#41202a':'#211928',warm=kid?'#673423':'#372330'
  egg(head,0,.218,-.07,.536,.413,.501,dark)

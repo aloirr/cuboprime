@@ -35,7 +35,7 @@ test('A versão no domínio próprio chega à mesma sala. Nenhum outro site rece
    assert.equal(init.mode,'same-origin');assert.equal(init.credentials,'omit');assert.equal(init.cache,'no-store')
    return request(publicOrigin,init.method,JSON.parse(init.body))
  })
- assert.deepEqual((await post({type:'inspect',code,ticket:open.ticket})).slots,[true,true,false])
+ assert.deepEqual((await post({type:'inspect',code,ticket:open.ticket})).slots,[true,true,false,false])
 })
 test('Atalhos, convites, cópia local e aparelho Android',async t=>{
  let installed

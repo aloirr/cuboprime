@@ -21,7 +21,7 @@ with zipfile.ZipFile(apk) as z:
     assert set(k for k in z.namelist() if k.startswith('assets/')) == {'assets/www/'+p for p in files}
     assert not any(p.endswith(('.p12','.jks','.pem','.key','.env','.java','.ts','.map','.tar','.zip')) for p in z.namelist())
     assert len([p for p in files if p.endswith('.mp3')]) == 16
-    assert {'vitoria.mp4','jardins.mp4','thathyany.webp','reencontro.webp','elenco.webp','moradores.webp'}.issubset(files)
+    assert {'vitoria.mp4','jardins.mp4','thathyany.webp','reencontro.webp','elenco.webp','moradores.webp','noronha.webp'}.issubset(files)
     for path in files:
         item = 'assets/www/'+path
         assert (web/path).read_bytes() == z.read(item)

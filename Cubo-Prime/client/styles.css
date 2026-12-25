@@ -22,6 +22,7 @@ small{font-size:.9rem}
 .h0{--h:#84d7ff;--bg:#1d53a4;--c:0%;--arm:50%}
 .h1{--h:#76ffc5;--bg:#09644f;--c:50%;--arm:100%}
 .h2{--h:#ffbd7a;--bg:#b93b29;--c:100%;--arm:0%}
+.h3{--h:#d4adff;--bg:#4f2a9e;--c:0%;--arm:0%}
 .face{display:block;flex:none;width:var(--size,48px);height:var(--size,48px);border-radius:50%;border:2px solid var(--h);background:var(--bg) url(/avatares.webp) var(--c) top / 300% 100% no-repeat;box-shadow:0 0 0 2px #0b1435,inset 0 -3px 7px #0a073622}
 .btn{display:inline-flex;justify-content:center;align-items:center;gap:.6em;line-height:1.12;min-height:48px;padding:12px 20px;border-radius:16px;font-size:1rem;font-weight:850;letter-spacing:-.015em;text-align:center}
 .glass,.secondary{background:linear-gradient(145deg,#2b355ddf,#161f40e0);box-shadow:var(--rise);border:1px solid var(--rim);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
@@ -63,8 +64,8 @@ small{font-size:.9rem}
 .access{max-width:410px;width:min(390px,100%);text-align:center;display:grid;gap:18px}
 #pin{background:#080f24c4;border:1px solid #c1d7ff59;border-radius:13px;text-align:center;letter-spacing:.094em;padding:17px 8px;font:800 1.4rem Name,sans-serif;display:block;min-width:0;width:100%;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 #pin::placeholder{font:650 1rem Body,system-ui;letter-spacing:0;color:#b3c1dd;text-transform:none}
-.pick{width:min(680px,92vw);text-align:center}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:clamp(14px,3vmin,26px) 0}
+.pick{width:min(780px,94vw);text-align:center}
+.trio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:clamp(14px,3vmin,26px) 0}
 .heroTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:730 1rem Body,system-ui,sans-serif;padding:20px 4px;min-width:0;background:#070e2490;border-radius:18px;border:1px solid #abbdff30}
 .heroTile[aria-pressed=true]{background:linear-gradient(0deg,#111831d9,var(--bg));border-color:var(--h);box-shadow:0 0 0 2px var(--h),0 8px 38px #0004}
 .heroTile[aria-pressed=true]:after{content:'✓';position:absolute;right:9px;top:8px;font-weight:1000;font-size:1.18rem;color:var(--h)}

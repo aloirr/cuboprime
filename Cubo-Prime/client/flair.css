@@ -93,11 +93,27 @@
 #celebrate.jardins button{top:calc(var(--top) + 10px);bottom:auto}
 .sagaFrame.atlas0.tile0{background-image:url(/reencontro.webp);background-size:cover;background-position:center}
 .angelParty .face.h0,.angelParty .outfit.a0,.face.angelFace,.angelParty .soul0 div{background-image:url(/thathyany.webp);background-size:300% 300%;background-position:0 100%}
-.trio.unlocked{grid-template-columns:repeat(4,minmax(0,1fr))}
-.unlocked .heroTile{padding-inline:3px}
-.unlocked .heroTile strong{font-size:clamp(.95rem,2.2vmin,1.27rem)}
-@media(max-width:570px) and (orientation:portrait){
- .trio.unlocked{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .unlocked .heroTile{padding-block:9px;gap:3px}
- .unlocked .heroTile .face{--size:clamp(46px,9vh,74px);margin-bottom:2px}
+.face.h3,.outfit.a3,.soul3 div{background-image:url(/noronha.webp);background-size:300% 300%;background-position:0 100%}
+.outfit.a3,.angelParty .outfit.a0{aspect-ratio:1}
+.soul3 div,.angelParty .soul0 div{right:auto;aspect-ratio:1}
+.trio.unlocked{grid-template-columns:repeat(5,minmax(0,1fr))}
+.trio .heroTile{padding-inline:4px}
+.trio .heroTile strong{font-size:clamp(.95rem,2.2vmin,1.25rem)}
+@media(max-width:620px) and (orientation:portrait){
+ .trio,.trio.unlocked{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .trio .heroTile{padding-block:9px;gap:3px}
+ .trio .heroTile .face{--size:clamp(46px,9vh,74px);margin-bottom:2px}
 }
+.arcNote{margin:7px 0;padding:8px 11px;border-radius:12px;background:#0a112b99;border:1px solid #c4d5ff2e;text-align:left}
+.arcNote b{display:block;color:var(--gold);font-size:.9rem;margin-bottom:2px}
+.arcNote p{margin:0;font-size:.87rem;color:var(--secondary);line-height:1.3}
+.sheet .stats{margin:7px 0}
+.sheet .passive{margin:5px 0}
+.sheet .spellbook>div{padding:7px 0}
+.sceneList{display:grid;gap:8px;margin-top:12px;text-align:left}
+.sceneBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:#0c1433b8;border:1px solid #d4adff45}
+.sceneBtn div{flex:1;min-width:0}
+.sceneBtn b{display:block;font-size:.96rem;color:#fff}
+.sceneBtn small{display:block;font-size:.82rem;color:var(--gold)}
+.sceneEcho{margin-top:10px;font-size:.93rem;color:#efe6ff;line-height:1.36}
+.arcEpilogue{margin-top:10px;font-size:.95rem;color:#ffeab3;line-height:1.38}

@@ -10,7 +10,7 @@ import {T,v,group,ring,lightmap,shadow,mesh,dust,disk,gem,clean,batch,pi,tau,S,C
 import {makeHero,bright,tint} from './heroes.js'
 import {boss,minion,bossColor} from './monsters.js'
 import {landscape,gate} from './places.js'
-import {ids,gemPos,spawns} from '../src/content.js'
+import {activeIds,FOE,ids,gemPos,spawns} from '../src/content.js'
 import {transforming,collapse} from '../src/forms.js'
 import {stats,clamp,critical} from '../src/game.js'
 import {rng} from '../src/questions.js'
@@ -175,7 +175,7 @@ export class World{
    const id=s.action?.id||null
    if(id!==this.castId){
      if(this.cinematic){clean(this.cinematic.node);this.cinematic.node.removeFromParent()}
-     this.castId=id;this.cinematic=id&&!transforming(s)?sequenceFX(this.scene,s.action,this.low&&!this.ultra):null
+     this.castId=id;this.cinematic=id&&!transforming(s)?sequenceFX(this.scene,s.action,this.low&&!this.ultra,activeIds(s).map(j=>s.action.target[j])):null
      this.needsSnap=true
    }
    const marker=[s.epoch,s.turn,s.phase,s.strikes].join('/')
@@ -195,10 +195,10 @@ export class World{
      if(e.type==='skill'){
        this.taking=this.time
        if(!s.action)this.burst(v(0,3.211,-4.417),magic[e.actor][e.spell].color,1.09)
-       if(e.barrier||e.heals)for(const j of ids)if(e.barrier||e.heals[j]>0)this.buff(j,e.barrier?'#78dcff':'#62ffac')
+       if(e.barrier||e.heals)for(const j of activeIds(s))if(e.barrier||e.heals[j]>0)this.buff(j,e.barrier?'#78dcff':'#62ffac')
      }else if(e.type==='enemy'){
        this.enemyCast=this.time
-       ids.forEach(i=>{
+       activeIds(s).forEach(i=>{
         if(e.harm[i]<=0)return
         const h=this.chars[i]
         h.hit=this.enemyCast
@@ -237,7 +237,7 @@ export class World{
  // Establish the face and gesture first. Cut over the shoulder at release and track the impact.
  direct(shot,action,ratio,fov){
    const {actor:i,key:k,charge:u,release:f}=shot
-   const foe=i===3,wide=i===0&&[1,2,3].includes(k)||i===1&&k===1
+   const foe=i===FOE,wide=i===0&&[1,2,3].includes(k)||i===1&&k===1||i===3&&k===1
    const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
    const [x,z]=foe?[0,-6.99]:action.target[i]
    if(u<1){
@@ -262,7 +262,7 @@ export class World{
      const side=x<-.5?-1:x>.5?1:i===1?-1:1
      const startX=x+side*2.131/(1+ratio*1.2)
      const track=(a,b)=>a+(b-a)*progress
-     const area=(i===2&&k!==0&&k!==2)||i===0&&k===4||i===1&&k===4
+     const area=(i===2&&k!==0&&k!==2)||i===0&&k===4||i===1&&k===4||i===3&&(k===2||k===4)
      const finish=ground?6.837+ratio*5.57:area?8.178+ratio*5.87:5.647+ratio*3.595
      const onSide=ground?5.499:area?1.63:3.064
      this.camPos.set(track(startX,side*onSide/(1+ratio*.55)),track(3.835+ratio*1.251,(ground?7.449:area?5.531:4.261)+ratio*1.414),track(z+5.634+ratio*2.945,finish)+settle*1.54)
@@ -279,7 +279,7 @@ export class World{
  }
  // Reverse angle on contact. A phone gets the wounded hero in close-up.
  reactionCamera(s,me,shot,harm){
-   const struck=ids.filter(i=>harm[i]>0)
+   const struck=activeIds(s).filter(i=>harm[i]>0)
    const center=struck.includes(me)?me:struck.reduce((i,j)=>harm[i]>=harm[j]?i:j)
    const [cx,cz]=s.pos[center]
    const xs=struck.map(i=>s.pos[i][0]),zs=struck.map(i=>s.pos[i][1])
@@ -306,7 +306,7 @@ export class World{
    const t=this.time+=dt,fight=s.phase==='fight'||s.phase==='lost'||s.phase==='reward'||s.phase==='end'
    const a=this.camera.aspect,moment=shotTime(s.action,now)
    const rise=transforming(s)?moment:null,shot=rise?null:moment
-   const harm=shot?.actor===3&&s.action.applied?s.events.at(-1)?.harm:null
+   const harm=shot?.actor===FOE&&s.action.applied?s.events.at(-1)?.harm:null
    const reaction=harm?.filter(Boolean).length===1&&shot.hit>.14&&!this.reduced
    this.climate(t,fight,moment,s,this.reduced,entry)
    const greeting=arrival!==null,transition=Math.min(1,(arrival||0)/3.81)
@@ -314,19 +314,21 @@ export class World{
    const smooth=1-Math.exp(-dt*10)
    const present=entry!=null&&!this.reduced
    const coming=present?T.MathUtils.smoothstep(entry,.609,.984):1
-   const self=this.chars[me]
+   const self=this.chars[me],team=activeIds(s)
    for(const i of ids){
      const h=this.chars[i],pt=h.pivot.position
+     if(!s.players[i]){h.pivot.visible=false;continue}
      let [x,z]=i===me?local:s.pos[i]
      if(present){
        z+=6.22*(1-coming)
        if(entry<.61)pt.set(x,0,z)
      }else if(greeting){
-       x=[-2.23,2.23,.02][i]*clamp(a+.309,.747,1);z=(i===2?20.24:19.301)+(1-pan)*4.951
+       const slot=team.indexOf(i),center=(team.length-1)/2
+       x=(slot-center)*2.1*clamp(a+.309,.747,1);z=(i===2?20.24:19.301)+(1-pan)*4.951
        if(!this.arriving)pt.set(x,0,z)
      }else if(s.phase==='walk'&&s.players[i].bot&&!s.solved[me]){
        if(this.city){
-         const side=(i+3-me)%3===1?-1:1
+         const side=(i+4-me)%2===1?-1:1
          const pos=limitPoint(s,[local[0]+side*1.955,local[1]+.45])
          if(blocked(this.city,...pos))pos.splice(0,2,local[0]+side*1.18,local[1]+1.37)
          ;[x,z]=pos
@@ -350,7 +352,7 @@ export class World{
      h.pivot.visible=!rise&&(!present||entry>.604)&&(!shot||shot.charge>=1||directing)
      const since=harm?.[i]?Math.min(shot.hit,t-h.hit):t-h.hit
      const injured=fight&&!directing&&since>=0
-     const hurt=injured?S(pi*clamp(since/[.371,.324,.412][i],0,1))*(this.reduced?.4:h.force):0
+     const hurt=injured?S(pi*clamp(since/[.371,.324,.412,.348][i],0,1))*(this.reduced?.4:h.force):0
      const fold=injured?T.MathUtils.smoothstep(since,.191,.377)*(1-T.MathUtils.smoothstep(since,.464,.762))*Math.min(1,.4+.63*h.force):0
      const down=fight&&critical(s,i)&&!directing&&h.run<.12&&since>.253
      h.knee+=((down?1:0)-h.knee)*(1-Math.exp(-dt*(down?8.24:18)))
@@ -369,21 +371,21 @@ export class World{
    this.arriving=greeting
    this.locals(t,s,tour?[local[0]+(tour.x-local[0])*tour.pan,local[1]+(tour.z-local[1])*tour.pan]:local,arrival)
    this.items.forEach((obj,i)=>{
-    obj.p.visible=!greeting&&!investigating(s)&&s.phase==='walk'&&!s.solved[i]
+    obj.p.visible=Boolean(s.players[i])&&!greeting&&!investigating(s)&&s.phase==='walk'&&!s.solved[i]
     if(obj.p.visible)obj.update(t,i===me,tour?.rises[i]??1)
    })
    if(this.brute){
-     this.brute.pivot.visible=fight&&!reaction&&(!shot||shot.actor===3||shot.charge===1)
+     this.brute.pivot.visible=fight&&!reaction&&(!shot||shot.actor===FOE||shot.charge===1)
      const materialize=present?T.MathUtils.smoothstep(entry,.166,.418):1
      this.brute.pivot.position.y=(1-materialize)*(nFlying(this.rig)?1.97:-1.2)
      this.brute.pivot.rotation.y=present?-.518*(1-materialize)+.17*(1-coming):0
      this.summon(t,this.brute.pivot.visible&&!rise&&!s.awakened,Math.sin(pi*clamp((t-this.taking)/.52,0,1)))
-     if(fight)this.brute.update(t,Math.sin(pi*clamp((t-this.taking)/.52,0,1)),shot?.actor===3?S(pi*shot.release):0,s.finalWave,shot?.actor===3?shot:null,!!s.awakened,rise,this.reduced)
+     if(fight)this.brute.update(t,Math.sin(pi*clamp((t-this.taking)/.52,0,1)),shot?.actor===FOE?S(pi*shot.release):0,s.finalWave,shot?.actor===FOE?shot:null,!!s.awakened,rise,this.reduced)
      this.units.forEach((m,i)=>m.update(t,fight&&!reaction&&!rise&&(!present||entry>.717)&&(!shot||shot.charge===1)?s.adds[i]:0))
    }
    this.destination.visible=!!goal
    if(goal)this.destination.position.set(goal[0],.077,goal[1])
-   this.danger.visible=s.phase==='fight'&&entry===null&&!rise&&(!shot||shot.actor===3&&shot.charge===1&&!s.action.applied)
+   this.danger.visible=s.phase==='fight'&&entry===null&&!rise&&(!shot||shot.actor===FOE&&shot.charge===1&&!s.action.applied)
    this.danger.children.forEach(o=>o.children[0].material.opacity=.224+.066*C(4*t))
    this.sky.visible=!fight
    if(!fight){this.castPetals(t);this.skyDust(t)}
@@ -444,7 +446,7 @@ export class World{
    if(!this.gaze||factor===1)this.gaze=this.camTarget.clone()
    this.gaze.lerp(this.camTarget,factor)
    if(shot&&!this.reduced&&shot.hit>-.07&&shot.hit<.38){
-     const force=shot.actor===3?1:shot.actor===0&&shot.key<4?.34:.47+.11*shot.key
+     const force=shot.actor===FOE?1:shot.actor===0&&shot.key<4?.34:.47+.11*shot.key
      const j=Math.max(0,shot.hit),p=force*Math.exp(-j*8.72)*T.MathUtils.smoothstep(shot.hit,-.067,.019)
      cam.fov-=p*3.94
      cam.position.x+=.119*S(56*j)*p
@@ -464,7 +466,7 @@ export class World{
    }
    if(this.cinematic)this.cinematic.node.visible=!reaction
    if(shot&&!reaction){
-     const tip=shot.actor!==3&&shot.charge<1?this.chars[shot.actor].glint(this.tip):null
+     const tip=shot.actor!==FOE&&shot.charge<1?this.chars[shot.actor].glint(this.tip):null
      this.cinematic?.run(shot,tip,cam)
    }
    this.r.render(this.scene,cam)

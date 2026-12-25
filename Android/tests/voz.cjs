@@ -55,7 +55,7 @@ const off=p=>p.waitForFunction(()=>mics.length&&mics.every(s=>!s.active))
   await make(browser,0,393,852)
   await make(browser,2,320,568)
   await Promise.all(pages.map(async(p,i)=>{
-   await p.getByText('3/3').waitFor()
+   await p.getByText('3/4').waitFor()
    assert.equal(await p.evaluate(()=>mics.length),0)
    await p.screenshot({path:'qa/mic-'+i+'.png'})
   }))

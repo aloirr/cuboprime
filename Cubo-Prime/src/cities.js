@@ -1,4 +1,4 @@
-import {gemPos,spawns} from './content.js'
+import {activeIds,gemPos,spawns} from './content.js'
 import {regionOf,encounter,sideFor,isBeyond} from './saga.js'
 import {trailDesign,trailGoal,trailJournal,trailTalk,trailPick} from './trails.js'
 import {rng} from './questions.js'
@@ -8,8 +8,8 @@ export const town=s=>s.phase==='walk'?regionOf(s):0
 export const fieldNames=['Feira de Aurélia','Praça de Porto Coral','Festa de Celéstia']
 export const cityBounds=[-23,23,-25,24]
 export const reach=2.72
-export const crystalPos=(s,i)=>town(s)?[4.15*(i-1),i===1?-22:-21]:gemPos(i)
-export const spawn=(s,i)=>town(s)?[3*(i-1),i===1?21.5:20]:spawns(i)
+export const crystalPos=(s,i)=>town(s)?[[-5.4,-21],[-1.8,-22],[1.8,-22],[5.4,-21]][i]:gemPos(i)
+export const spawn=(s,i)=>town(s)?[[-4.2,20.5],[-1.4,21.5],[1.4,21.5],[4.2,20.5]][i]:spawns(i)
 export const investigating=s=>Boolean(town(s)&&!s.quest?.done)
 export const goods=['flores','frutas','pães','relógios']
 const awnings=['azul','vermelho']
@@ -166,7 +166,7 @@ export function objective(s){
 export function journal(s){
  const q=s.quest,d=designFor(s),n=q.found.length
  if(isBeyond(s.level)&&!q.done)return trailJournal(s,d)
- if(q.done)return ['Desafio concluído','Os cristais surgiram ao norte. Cada herói deve ativar o da sua cor.']
+ if(q.done)return ['Desafio concluído',activeIds(s).length===1?'Seu cristal surgiu ao norte. Ative-o para seguir.':'Os cristais surgiram ao norte. Cada herói deve ativar o da sua cor.']
  switch(s.level){
   case 1:{
    const [a,b]=hints(s)
@@ -204,22 +204,32 @@ export function dialogue(s,k){
       guess&&!q.failed.includes(k)?'Mostrar a faísca':'',a.witness?'Pista do '+side:'']
   }
   case 2:{
+    const team=activeIds(s),egg=k===7&&team.includes(3)?'Tainá serve cacau quente a Noronha. ':''
     const wants=d.list.includes(a.item),have=q.basket.includes(k),other=q.basket.some(i=>d.spots[i].item===a.item)
-    if(!wants)return ['Esse produto não está na lista. Veja as bancas no mapa.']
-    if(have)return ['Já está na cesta. Para trocar, visite a outra banca de '+goods[a.item]+'.']
+    if(!wants)return [egg+'Esse produto não está na lista. Veja as bancas no mapa.']
+    if(have)return [egg+'Já está na cesta. Para trocar, visite a outra banca de '+goods[a.item]+'.']
     const price=a.price+' moedas',total=basketCost(s,basketWith(s,d,k))
-    if(total>d.budget)return ['Custa '+price+'. Compare os preços no mapa e troque uma reserva por outra mais barata.']
+    if(total>d.budget)return [egg+'Custa '+price+'. Compare os preços no mapa e troque uma reserva por outra mais barata.']
     const old=q.basket.find(i=>d.spots[i].item===a.item)
-    return [other?'Trocar a reserva de '+d.spots[old].price+' por '+price+'?':'Custa '+price+'. Coloco na cesta?',other?'Trocar reserva':'Reservar']
+    return [egg+(other?'Trocar a reserva de '+d.spots[old].price+' por '+price+'?':'Custa '+price+'. Coloco na cesta?'),other?'Trocar reserva':'Reservar']
   }
   case 3:return [k===d.wanted[n]?'Achei vocês! Leve o selo.':q.found.includes(k)?'Procure '+picture(d.spots[d.wanted[n]])+'.':
      'O mensageiro usa '+picture(d.spots[d.wanted[n]])+'.',k===d.wanted[n]?'Receber selo':'']
-  case 4:return a.kind==='water'?[q.found.includes(a.index)?'Já ativei esta fonte.':journal(s)[1],q.found.includes(a.index)?'':'Ativar fonte']:
-    [basinHint(d.reverse,k,n)]
-  case 5:return a.kind==='band'?['Eu toco a '+(a.index+1)+'ª nota. É '+notes[a.note]+'!','',a.label]:
-    [n===3?'Repita as três notas.':'Ouça os três músicos.']
-  case 6:return a.kind==='band'?['O farol '+lamps[k]+' precisa de luz '+['verde e azul','vermelha e azul','vermelha e verde'][k]+'.']:
-    [q.found.includes(a.index)?'A luz voltou!':'Misture duas luzes.']
+  case 4:{
+    const chess=k===0&&activeIds(s).includes(0)?'Gustavo saúda a guarda do cais. ':''
+    return a.kind==='water'?[q.found.includes(a.index)?'Já ativei esta fonte.':journal(s)[1],q.found.includes(a.index)?'':'Ativar fonte']:
+      [chess+basinHint(d.reverse,k,n)]
+  }
+  case 5:{
+    const spark=a.kind==='stage'&&activeIds(s).includes(2)?'Samuel afina o arco com o sino. ':''
+    return a.kind==='band'?['Eu toco a '+(a.index+1)+'ª nota. É '+notes[a.note]+'!','',a.label]:
+      [spark+(n===3?'Repita as três notas.':'Ouça os três músicos.')]
+  }
+  case 6:{
+    const blade=k===0&&a.kind==='band'&&activeIds(s).includes(1)?'Alexandre ergue o espadão em saudação. ':''
+    return a.kind==='band'?[blade+'O farol '+lamps[k]+' precisa de luz '+['verde e azul','vermelha e azul','vermelha e verde'][k]+'.']:
+      [q.found.includes(a.index)?'A luz voltou!':'Misture duas luzes.']
+  }
  }
 }
 export const solvedCopy=['A faísca revela a Fênix.','Cesta entregue. Nix vigia a ponte.','Os selos revelam a Medusa.','A água desperta o Leviatã.','O sino chama o Oráculo.','As luzes revelam Atlas.']

@@ -13,7 +13,7 @@ const files={
  'app.js':['text/javascript; charset=utf-8',client],
  'licencas.txt':['text/plain; charset=utf-8',['three','exo-2','nunito-sans','lucide-static','narracao','musica'].map(n=>raw('licenses/'+n+'.txt')).join('\n\n')+'\n'+raw('node_modules/qrcode-generator/package.json').match(/"license": "[^"]+"/)?.[0]]
 }
-const images=['jardins.mp4','reencontro.webp','thathyany.webp','elenco.webp','fenix.webp','feras.webp','moradores.webp','feira.webp','arena.webp','escolhas.webp','destinos.webp','desfechos.webp','tempestade.webp','guardioes.webp','anfitrioes.webp','aurora.webp','herois.webp','reinos.webp','abertura.webp','avatares.webp','conjuntos.webp','vitoria.mp4','exo-2.woff2','exo-slant.woff2','nunito-sans.woff2','prisma.svg']
+const images=['jardins.mp4','reencontro.webp','thathyany.webp','noronha.webp','elenco.webp','fenix.webp','feras.webp','moradores.webp','feira.webp','arena.webp','escolhas.webp','destinos.webp','desfechos.webp','tempestade.webp','guardioes.webp','anfitrioes.webp','aurora.webp','herois.webp','reinos.webp','abertura.webp','avatares.webp','conjuntos.webp','vitoria.mp4','exo-2.woff2','exo-slant.woff2','nunito-sans.woff2','prisma.svg']
 const data={}
 for(const file of images){
  const mime=file.endsWith('mp4')?'video/mp4':file.endsWith('webp')?'image/webp':file.endsWith('svg')?'image/svg+xml':'font/woff2'

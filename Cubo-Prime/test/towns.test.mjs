@@ -19,7 +19,7 @@ function solve(s){
     assert.ok(objective(s))
     assert.ok(journal(s).length>=2)
     assert.ok(dialogue(s,m.index)[0])
-    doIt(s,m,n%3)
+    doIt(s,m,n%4)
  }
  assert.equal(s.quest.done,true)
  assert.equal(investigating(s),false)
@@ -107,9 +107,9 @@ test('Erros de símbolo, ordem, música e luz mantêm a partida jogável',()=>{
 })
 test('Aliados aguardam o desfecho, a repetição após derrota preserva a investigação e a abertura não consome pontos',()=>{
  const s=game(131,1,true)
- assert.deepEqual(s.solved,[false,false,false])
+ assert.deepEqual(s.solved,[false,false,false,false])
  for(const m of itinerary(s))doIt(s,m)
- assert.deepEqual(s.solved,[true,false,true])
+ assert.deepEqual(s.solved,[true,false,true,true])
  const last=structuredClone(s.quest),merit=s.players[1].score
  assert.equal(merit,6)
  s.phase='lost';doIt(s,{type:'retry'})

@@ -49,7 +49,7 @@ const vote=async(i,key)=>{await tap(ps[i],'pickRoute',key);await tap(ps[i],'vote
 const browsers=[]
 try{
  let code
- for(const seat of [1,0,2]){
+ for(const seat of [1,0,2,3]){
   const response=await fetch(base+'/api/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:code?'join':'create',ticket:tickets[seat],seat,code})})
   const msg=await response.json()
   assert.ok(response.ok)
@@ -61,11 +61,11 @@ try{
  for(const key of ['checkpoints','path','votes','unlocked','merit'])delete legacy[key]
  const money=legacy.players.map(p=>p.coins)
  await loadGame(legacy)
- const cr=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const cr=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  browsers.push(cr)
  if(wk)browsers.push(await webkit.launch({executablePath:wk}))
  for(const i of ids){
-   const [width,height]=[[393,852],[844,390],[667,375]][i]
+   const [width,height]=[[393,852],[844,390],[667,375],[412,915]][i]
    const p=await browsers[i===1&&wk?1:0].newPage({viewport:{width,height},isMobile:true,hasTouch:true})
    ps.push(p)
    p.setDefaultTimeout(24000)
@@ -89,10 +89,11 @@ try{
  await ps[2].waitForFunction(()=>document.querySelectorAll('.voter.voted').length===2)
  await shot('voto')
  await vote(2,0)
+ await vote(3,0)
  await stage(11)
  const scene=(await snapshot()).game
  assert.deepEqual(scene.path,[0]);assert.equal(encounter(scene).city,'Estufa do Céu')
- console.log('3 clientes · migração da fase 10, retomada de voto, maioria 2 a 1, mesma rota na fase 11')
+ console.log('4 clientes · migração da fase 10, retomada de voto, maioria 3 a 1, mesma rota na fase 11')
  await all(p=>tap(p,'log'));await all(p=>p.locator('.book').waitFor())
  await shot('estufa')
  await all(p=>tap(p,'close'))

@@ -13,7 +13,7 @@ import {skyImage} from './tempest.js'
 import {downbeat,introMs} from '../src/encounter.js'
 import {preheat} from './horizon.js'
 import {newGame,pilot,step,stats,danger,canAct,dist,advanceCombat,heroic} from '../src/game.js'
-import {subjects,ids} from '../src/content.js'
+import {activeIds,FOE,subjects,ids} from '../src/content.js'
 import {challenge} from '../src/questions.js'
 import {town,investigating,crystalPos,designFor,limitPoint,walkStep,hints,objective,siteTitle} from '../src/cities.js'
 import {nearby,updateDots} from './guide.js'
@@ -131,22 +131,22 @@ function home(){
  setPage('home',ui.home(box.get('online'),box.get('local'),offline,fromDevice))
  audio.scene({phase:'home'})
 }
-function picker(t,seat,avail=[false,false,false],pin='',ticket=''){
+function picker(t,seat,avail=ids.map(()=>false),pin='',ticket=''){
  if(box.get('classic'))preheat()
  const unlocked=['solo','share'].includes(t)&&!!(box.get('thathyany')||box.get('local')?.s?.unlocked?.includes(0))
- choice={type:t,unlocked,angel:false,seat,diff:seat===2?0:1,avail,pin,ticket};repaint()
+ choice={type:t,unlocked,angel:false,seat,team:t==='share'?[0,1,2,3]:[seat],diff:seat===2?0:1,avail,pin,ticket};repaint()
 }
 function repaint(){
  const a=choice
- setPage('picker',ui.picker(a.type,a.seat,a.diff,a.avail,a.pin,a.unlocked,a.angel))
+ setPage('picker',ui.picker(a.type,a.seat,a.diff,a.avail,a.pin,a.unlocked,a.angel,a.team))
 }
 function store(){
  if(mode==='net')box.set('online',{code:net.code,ticket:net.ticket})
  else if(live)box.set('local',{s:live,i:me,mode})
 }
 function heroTurn(state,i){
- let list=ids.filter(j=>state.players[j]&&!state.players[j].bot)
- if(state.phase==='fight')return state.active===3?i:state.active
+ let list=activeIds(state).filter(j=>!state.players[j].bot)
+ if(state.phase==='fight')return state.active===FOE?i:state.active
  const pending=j=>state.phase==='choice'?state.votes[j]===null:state.phase==='walk'?!state.solved[j]:['reward','portal'].includes(state.phase)?!state.ready[j]:false
  if(pending(i))return i
  return list.find(j=>j>i&&pending(j))??list.find(pending)??i
@@ -158,16 +158,17 @@ function rebase(a){
 function resumeLocal(){
  const a=box.get('local')
  if(!a?.s){home();return}
- resetNetwork();mode=a.mode;me=a.i;heroic(a.s);a.s.relay=mode==='share';if(a.s.action)rebase(a.s.action);slots=ids.map(i=>!a.s.players[i].bot);apply(a.s,me)
+ resetNetwork();mode=a.mode;me=a.i;heroic(a.s);a.s.relay=mode==='share';if(a.s.action)rebase(a.s.action);slots=ids.map(i=>Boolean(a.s.players[i])&&!a.s.players[i].bot);apply(a.s,me)
 }
 function localStart(){
  resetNetwork()
  const a=choice,seed=crypto.getRandomValues(new Uint32Array(1))[0]
- const s=newGame(seed,a.seat)
- s.angel=a.angel
- mode=a.type;me=a.seat;s.relay=mode==='share'
- slots=ids.map(i=>mode==='share'||me===i)
- ids.forEach(i=>s.players[i]=pilot(i,i===me?a.diff:undefined,!slots[i]))
+ const team=a.type==='share'&&a.team?.length?a.team:[a.seat],lead=team[0]
+ const s=newGame(seed,lead)
+ s.angel=Boolean(a.angel&&team.includes(0))
+ mode=team.length===1?'solo':'share';me=lead;s.relay=mode==='share'
+ slots=ids.map(i=>team.includes(i))
+ team.forEach(i=>{s.players[i]=pilot(i,i===lead?a.diff:undefined,false)})
  step(s,me,{type:'start'})
  apply(s,me)
  beginStory()
@@ -229,7 +230,7 @@ async function act(type,extra={}){
 }
 function dataKey(s){
  if(s.phase==='fight'&&s.action)return 'cast-'+s.action.id
- return [s.epoch,s.phase,s.level,s.turn,s.active,s.action?.id,JSON.stringify(s.quest),s.strikes,s.solved,s.rage,s.ready,s.used,s.bossHp,s.hp,s.mp,me,s.shards,s.players.map(p=>p?.bot),slots].join(';')
+ return [s.epoch,s.phase,s.level,s.turn,s.active,s.action?.id,JSON.stringify(s.quest),s.strikes,s.solved,s.rage,s.focus,s.scenes?.length,s.ready,s.used,s.bossHp,s.hp,s.mp,me,s.shards,s.players.map(p=>p?p.bot:'x'),slots].join(';')
 }
 function makeWorld(force=false){
  const lite=!live?.angel&&box.get('lite')===true
@@ -343,7 +344,7 @@ function apply(s,i,quiet=false){
      if(!modal&&!film&&!busy&&objective(s)!==objective(old))pulse('acquire','#7affeb','book-open',objective(s))
    }
  }
- if(s.phase==='fight')effects(s)
+ if(s.phase==='fight'||s.phase==='walk')effects(s)
  if(changed){
    if(movedToNew&&mode==='share'&&!s.action&&!reveal)toast(member(live,me).name+' · sua vez',false,1480)
    if(town(s)&&s.level===1&&['lobby','end'].includes(old?.phase))beginStory()
@@ -464,7 +465,7 @@ function cinema(paint,special=live?.phase==='end'&&outcome(live.path)===0){
  if(!celebrating)return
  const wrap=document.createElement('aside')
  wrap.id='celebrate'
- wrap.innerHTML='<video playsinline muted preload="auto" aria-label="O trio comemora a vitória"></video><button type="button" class="btn glass">Pular</button>'
+ wrap.innerHTML='<video playsinline muted preload="auto" aria-label="'+(activeIds(live).length===1?member(live,activeIds(live)[0]).name+' comemora a vitória':'A equipe comemora a vitória')+'"></video><button type="button" class="btn glass">Pular</button>'
  app.appendChild(wrap)
  const vid=wrap.querySelector('video')
  const finish=()=>{if(!celebrating||!wrap.isConnected)return;stopCinema();paint()}
@@ -500,7 +501,7 @@ function drawFeedback(){
    const p=(clock()-Number(item.dataset.at))/(wounded&&live.action?.rapid?590:985)
    if(wounded){
      // The reverse angle swaps left and right. Anchor the number after the cut.
-     if(live.action?.actor!==3||live.action.kind==='form'){item.remove();continue}
+     if(live.action?.actor!==FOE||live.action.kind==='form'){item.remove();continue}
      const [x,y]=world.damagePosition(i,live.pos[i])
      item.style.left=Math.max(7,Math.min(93,x))+'%'
      item.style.top=Math.max(24,Math.min(95,y))+'%'
@@ -511,29 +512,32 @@ function drawFeedback(){
  }
 }
 function effects(s){
+ const team=activeIds(s)
  for(const e of s.events||[]){
   if(e.id<=eventId)continue
   eventId=e.id
-  if(e.type==='skill'){
-    pop('−'+e.hit,38+12*e.actor,34+e.actor*4,member(live,e.actor).color,68)
+  if(e.type==='scene'){
+    if(!film)pulse('acquire','#d4adff','sparkles',e.title)
+  }else if(e.type==='skill'){
+    pop('−'+e.hit,34+11*e.actor,33+e.actor*4,member(live,e.actor).color,68)
     if(e.barrier)pop('Barreira '+e.barrier,50,67,'#76e5ff')
     else if(e.heals?.some(Boolean)){
-      const restored=e.heals.filter(Boolean)
-      if(restored.length===3&&new Set(restored).size===1)pop('+'+restored[0]+' por herói',50,67,'#80ffb0')
-      else for(const j of ids)if(e.heals[j])pop(member(live,j).name+' +'+e.heals[j],50,59+j*9,'#80ffb0',j*24)
+      const restored=team.map(j=>e.heals[j]).filter(Boolean)
+      if(restored.length===team.length&&team.length>1&&new Set(restored).size===1)pop('+'+restored[0]+' por herói',50,67,'#80ffb0')
+      else for(const j of team)if(e.heals[j])pop(member(live,j).name+' +'+e.heals[j],50,57+j*8,'#80ffb0',j*24)
     }
     if(e.spell>=2)pulse('impact',member(live,e.actor).color)
     audio.impact(e.actor,e.spell)
   }else if(e.type==='enemy'){
     if(s.awakened||s.level>10)pulse('impact',encounter(s).tone||'#ff7b80')
-    audio.impact(3,modelOf(s)-1)
-    for(const j of ids)if(e.harm[j])pop('−'+e.harm[j],50,68,j===me?'#ffac87':'#ffe6ad',60,j)
+    audio.impact(FOE,modelOf(s)-1)
+    for(const j of team)if(e.harm[j])pop('−'+e.harm[j],50,68,j===me?'#ffac87':'#ffe6ad',60,j)
   }else if(e.type==='revive'){
     pulse('impact',encounter(s).tone||'#ffcb57')
     audio.rebirth()
   }else if(e.type==='combo'){
    pulse('combo','#ffeb8d')
-   pop('Trio! −'+e.hit,50,78,'#ffe371',64)
+   pop((team.length===4?'Quarteto! −':team.length===2?'Dupla! −':'Combo! −')+e.hit,50,78,'#ffe371',64)
   }
  }
 }
@@ -547,15 +551,16 @@ function show(type,arg){
  else if(type==='quiz'){
    if(!s||s.phase!=='walk'||s.solved[me])return
    html=ui.question(s,me);title=subjects[challenge(s,me).topic]
- }else if(type==='album'){html=album(s);title='Finais do trio'}
+ }else if(type==='album'){html=album(s);title='Finais descobertos'}
  else if(type==='memory'){html=memory(s,arg);title='Final descoberto'}
+ else if(type==='scene'){html=ui.sceneModal(s,arg);title='Memória da jornada'}
  else if(type==='replay'){html=replay(s);title='Jogar outra rota'}
  else if(type==='confirmRevisit'){html=confirmRevisit(arg);title='Refazer escolha'}
  else if(type==='confirmAgain'){
    title='Nova campanha'
    const unlock=s.unlocked.includes(0)&&(mode!=='net'||me===0)
    const option=unlock?btn('againAngel','Jogar com Thathyany','gold','sparkles'):''
-   html='<h2>Começar outra jornada?</h2><p>O trio volta à fase 1 com a bênção e os finais descobertos. Os pontos, equipamentos e sinais recomeçam.</p>'+option+btn('again',unlock?'Trio original':'Começar de novo',unlock?'glass':'gold','rotate-ccw')+btn('close','Cancelar','glass')
+   html='<h2>Começar outra jornada?</h2><p>A equipe volta à fase 1 com a bênção e os finais descobertos. Os pontos, equipamentos e sinais recomeçam.</p>'+option+btn('again',unlock?'Formação atual':'Começar de novo',unlock?'glass':'gold','rotate-ccw')+btn('close','Cancelar','glass')
  }
  else if(type==='map'){html=ui.campaign(s);title='Jornada'}
  else if(type==='rank'){html=ui.ranking(s,me);title='Classificação'}
@@ -575,7 +580,7 @@ function show(type,arg){
  }
  else if(type==='quality'){
    const active=box.get('lite')?1:!box.get('classic')?3:box.get('ultra')?2:0
-   html=s.angel?'<h2>Anime 2D</h2><p>Thathyany usa o modo Anime. Sua preferência gráfica continua salva para o trio original.</p>':'<h2>Modo gráfico</h2><p>O modo Anime usa desenhos em 2D. Escolha Leve para economizar bateria.</p>'+[[3,'Anime 2D','sparkles'],[2,'3D Ultra','sparkles'],[0,'3D automático','orbit'],[1,'Leve','map']].map(([k,label,ic])=>btn('setquality',label,k===active?'gold':'glass',ic,k,'aria-pressed="'+(k===active)+'"')).join('')
+   html=s.angel?'<h2>Anime 2D</h2><p>Thathyany usa o modo Anime. Sua preferência gráfica continua salva.</p>':'<h2>Modo gráfico</h2><p>O modo Anime usa desenhos em 2D. Escolha Leve para economizar bateria.</p>'+[[3,'Anime 2D','sparkles'],[2,'3D Ultra','sparkles'],[0,'3D automático','orbit'],[1,'Leve','map']].map(([k,label,ic])=>btn('setquality',label,k===active?'gold':'glass',ic,k,'aria-pressed="'+(k===active)+'"')).join('')
  }else if(type==='manage'){
    html='<h2>Gerenciar vagas</h2>'+ids.filter(i=>i!==me&&slots[i]).map(i=>btn('confirmRelease','Liberar '+member(live,i).name,'glass','user-minus',i)).join('')
  }else if(type==='confirmRelease'){
@@ -586,8 +591,6 @@ function show(type,arg){
    html='<h2>Começar de novo?</h2><p>O progresso salvo neste aparelho será substituído.</p>'+btn('replaceOk','Nova campanha','gold','play',arg)+btn('close','Cancelar','glass')
  }else if(type==='invite'){
   html='<h2>Convite</h2><p>Envie este endereço aos outros jogadores.</p><input id="shareLink" type="text" value="'+esc(ref(code()))+'" readonly>'+btn('close','Fechar','secondary')
- }else if(type==='allies'){
-  html='<h2>Iniciar com aliados?</h2><p>Os outros jogadores ainda podem entrar com o código.</p>'+btn('startBots','Começar','gold','play')+btn('close','Aguardar','glass')
  }
  if(!html)return
  resetInput();modal=type;
@@ -664,7 +667,7 @@ async function use(action,arg){
    control.configure();show('padOptions');return
  }
  if(action==='setquality'){box.set('classic',arg===0||arg===2);box.set('lite',arg===1);box.set('ultra',arg===2);closeModal();makeWorld(true);return}
- if(['album','memory','replay','confirmRevisit','confirmAgain'].includes(action)||action==='help'||action==='rank'||action==='roomMenu'||action==='manage'||action==='map'||action==='character'||action==='quit'||action==='confirmRelease'||action==='quality'||action==='shop'){show(action,arg);return}
+ if(['album','memory','scene','replay','confirmRevisit','confirmAgain'].includes(action)||action==='help'||action==='rank'||action==='roomMenu'||action==='manage'||action==='map'||action==='character'||action==='quit'||action==='confirmRelease'||action==='quality'||action==='shop'){show(action,arg);return}
  if(action==='reconnect'){location.reload();return}
  if(action==='create'){picker('create',1);return}
  if(action==='join'){frontJoin();return}
@@ -682,12 +685,26 @@ async function use(action,arg){
   else frontJoin()
   return
  }
- if(action==='pickAngel'&&choice.unlocked){choice.angel=true;choice.seat=0;choice.diff=1;repaint();return}
- if(action==='seat'){choice.angel=false;choice.seat=arg;choice.diff=arg===2?0:1;repaint();return}
+ if(action==='pickAngel'&&choice.unlocked){
+  if(choice.type==='share'){
+   choice.angel=!choice.angel
+   if(choice.angel&&!choice.team.includes(0))choice.team=[0,...choice.team].sort((a,b)=>a-b)
+   choice.seat=choice.team[0]
+  }else{choice.angel=true;choice.seat=0;choice.diff=1;choice.team=[0]}
+  repaint();return
+ }
+ if(action==='seat'){
+  if(choice.type==='share'){
+   if(arg===0&&choice.angel)choice.angel=false
+   else if(choice.team.includes(arg)){if(choice.team.length>1)choice.team=choice.team.filter(j=>j!==arg)}
+   else choice.team=[...choice.team,arg].sort((a,b)=>a-b)
+   choice.seat=choice.team[0];choice.diff=choice.seat===2?0:1
+  }else{choice.angel=false;choice.seat=arg;choice.diff=arg===2?0:1;choice.team=[arg]}
+  repaint();return
+ }
  if(action==='pick'){await enter();return}
  if(action==='copy'){await copy();return}
- if(action==='start'&&!slots.every(Boolean)){show('allies');return}
- if(action==='start'||action==='startBots'){closeModal();await act('start',{allies:action==='startBots'});return}
+ if(action==='start'){closeModal();await act('start');return}
  if(action==='saveback'){store();home();return}
  if(action==='release'){await act('release',{seat:arg});closeModal();return}
  if(action==='leave'){chat.stop();await act('leave');return}
@@ -882,15 +899,17 @@ function feedback(){
      if(!cd.hidden)cd.textContent=secs.toFixed(1).replace('.',',')+' s'
    }
    if(canAct(s,me)){
+    const team=activeIds(s)
     if(danger(s,player)){copy='Vermelho dá dano extra!';hot=true}
     else if(me===1&&s.rage>0)copy='Fúria ×2,4 · '+s.rage
+    else if(s.focus?.[me]>0)copy='D20 Crítico +65%'
     else if(s.turn===1&&s.level===1)copy='Escolha um poder'
-    else if(fightRule(s)==='seal'&&!s.shards.every(Boolean))copy='Selos '+s.shards.filter(Boolean).length+'/3'
+    else if(fightRule(s)==='seal'&&!team.every(j=>s.shards[j]))copy='Selos '+team.filter(j=>s.shards[j]).length+'/'+team.length
     else if(fightRule(s)==='last'&&s.finalWave)copy='Eclipse'
-    else if(fightRule(s)==='veil'&&!s.veil)copy='Véu · usem 2 magias'
+    else if(fightRule(s)==='veil'&&!s.veil)copy=team.length===1?'Véu · use magia com MP':'Véu · usem 2 magias'
     else if(fightRule(s)==='nest'&&s.adds.some(Boolean))copy='Ataque os lacaios'
     else if(s.shield>0)copy='Barreira +'+s.shield
-    if(!copy)copy='Sua vez · Rodada '+s.turn
+    if(!copy)copy=(team.length===1?'Rodada ':'Sua vez · Rodada ')+s.turn
    }
  }else{
    if(town(s))updateDots(s,me,player)

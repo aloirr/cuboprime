@@ -64,12 +64,14 @@ export function equip(root,hero,up) {
    }
    charm(obj,.05,0,.03,.14,up?'#fffec8':'#ff880c')
    {disk(obj,.04,0,0,.19,.016,'#fff298');for(let i=0;i<8;i++)gem(obj,.04+.19*C(i*pi/4),.19*S(i*pi/4),0,.035,.072,.03,lightGold).rotation.z=i*pi/4}
- }else{
-   const big=hero===1,h=big?2.3:1.9,b=big?.34:.165
+  }else{
+   const big=hero===1,nerd=hero===3,h=big?2.3:nerd?2.04:1.9,b=big?.34:nerd?.21:.165
+   const edgeGlow=big?'#43ffd3':nerd?'#d8a4ff':'#46efff'
    const blade=[[0,h],[b,h-.42],[b,.65],[b*.65,.49],[b*.89,.38],[-b*.89,.38],[-b*.65,.49],[-b,.65],[-b,h-.42]]
    polygon(obj,blade,.10,up?lightGold:chrome)
    const center=blade.map(([a,d])=>[a*.78,(d-.38)*.92+.38])
-   polygon(obj,center,.13,big?'#14172d':'#1a3883')
+   polygon(obj,center,.13,big?'#14172d':nerd?'#371b70':'#1a3883')
+   if(nerd)mesh(obj,new T.IcosahedronGeometry(.145,0),'#d49eff',0,.48,0,true)
    for(const f of sides){
     const z=f*.077
     if(big){
@@ -83,27 +85,31 @@ export function equip(root,hero,up) {
      gem(obj,0,.48,z,.24,.31,.07,gilt,false)
      disk(obj,0,.46,z+.06*f,.145,.025,'#68ffac')
      egg(obj,0,.46,z+.06*f,.145,.145,.029,ink)
+    }else if(nerd){
+     const pt=[[0,.64,z],[-.07,.98,z],[.07,1.32,z],[0,1.72,z]]
+     for(let i=1;i<pt.length;i++)beam(obj,pt[i-1],pt[i],.013,'#74f8eb',true)
+     disk(obj,0,.48,z+.05*f,.15,.022,lightGold)
     }else{
      const decal=group(obj,0,.94,z)
      if(f<0)decal.rotation.y=pi
      king(decal,0,0,0,.074)
      gem(obj,0,1.43,z,.034,.21,.011,'#7cfaff')
     }
-    taper(obj,[0,.4,0],[f*.45,.56,0],[f*(big?.54:.4),.24,0],.09,.01,gilt)
-    if(up)gem(obj,f*.3,.4,0,.08,.15,.06,big?'#65ffc5':'#57caff')
+    taper(obj,[0,.4,0],[f*.45,.56,0],[f*(big?.54:.42),.24,0],.09,.01,gilt)
+    if(up)gem(obj,f*.3,.4,0,.08,.15,.06,big?'#65ffc5':nerd?'#e2b8ff':'#57caff')
    }
    for(let d of sides){
      for(let f of sides){
        const z=f*.112
        taper(obj,[.092*d,.413,z],[.375*d,.71,z],[.617*d,.443,z],.068,.002,lightGold)
        taper(obj,[.121*d,.374,z],[.399*d,.23,z],[.498*d,.051,z],.043,.002,gilt)
-       gem(obj,d*.297,.421,z,.056,.111,.037,big?'#61ffc3':'#78f1ff')
+       gem(obj,d*.297,.421,z,.056,.111,.037,big?'#61ffc3':nerd?'#d8a4ff':'#78f1ff')
      }
    }
    tube(obj,0,.04,0,.061,.061,.7,night,8)
    for(let i=0;i<4;i++)tube(obj,0,-.25+i*.171,0,.069,.069,.027,gilt,8)
    gem(obj,0,-.34,0,.09,.14,.09,gilt,false)
-   for(const side of sides)beam(obj,[side*b,.6,.05],[side*b,h-.42,.05],.015,big?'#43ffd3':'#46efff',true)
+   for(const side of sides)beam(obj,[side*b,.6,.05],[side*b,h-.42,.05],.015,edgeGlow,true)
  }
  return batch(obj)
 }

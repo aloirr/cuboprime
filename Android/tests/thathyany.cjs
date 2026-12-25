@@ -3,7 +3,7 @@ const {jogo,assert,chromium,host,intercept}=require('./cliente.cjs')
 const {initTest,click}=require(jogo+'/tools/controls.cjs')
 const {journey}=require(jogo+'/tools/branches.mjs')
 async function run(){
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  try{
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
   const errors=[]
@@ -16,7 +16,7 @@ async function run(){
   assert.equal(await p.locator('[data-do=pickAngel]').count(),0)
   const s=journey({bits:18,shopping:true}).s
   assert.deepEqual(s.unlocked,[0])
-  Object.assign(s,{phase:'fight',completed:29,active:1,action:null,used:[null,null,null],bossHp:1,adds:[0,0],unlocked:[],cooldown:[0,0,0]})
+  Object.assign(s,{phase:'fight',completed:29,active:1,action:null,used:[null,null,null,null],bossHp:1,adds:[0,0],unlocked:[],cooldown:[0,0,0,0]})
   s.players.forEach((player,k)=>player.bot=k!==1)
   await p.evaluate(s=>localStorage.setItem('cp_local',JSON.stringify({s,i:1,mode:'solo'})),s)
   await p.addInitScript(initTest,{persistent:true})

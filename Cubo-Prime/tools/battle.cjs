@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const {button,click,initTest}=require('./controls.cjs')
-const {ids}=require('../src/content.js')
+const {ids,FOE}=require('../src/content.js')
 const {formOf,restoredLife}=require('../src/forms.js')
 const {forks,isForkStage,lastLevel}=require('../src/saga.js')
 const {newGame,beginLevel,step,pilot,refresh,stats}=require('../src/game.js')
@@ -66,17 +66,17 @@ async function run(b,html,level,mute,side=0){
  assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=p.viewportSize().width&&bounds.y+bounds.height<=p.viewportSize().height)
  await at(start.action.until)
  const turns=[]
- for(let j=0;j<5;j++){
+ for(let j=0;j<6;j++){
    a=(await read()).action
    if(!a)break
    turns.push(a.echo?'contra':a.actor)
    await at(a.start+a.wind*.8)
    await at(a.impact+6)
    await at(a.impact+311)
-   if(a.actor===3){
+   if(a.actor===FOE){
      const harm=(await read()).events.at(-1).harm
      assert.equal(await p.locator('.pop[data-wounded]').count(),harm.filter(Boolean).length)
-     assert.equal(a.recipients.length,a.echo?2:3)
+     assert.equal(a.recipients.length,a.echo?2:4)
      if(level===1&&!a.echo)await p.screenshot({path:'/tmp/area-cp.png'})
      const hit=harm[1]
      const pop=p.locator('.pop[data-wounded="1"]')
@@ -89,11 +89,11 @@ async function run(b,html,level,mute,side=0){
    }
    await at(a.until)
  }
- assert.deepEqual(turns,[start.order[1],'contra',start.order[2],3])
+ assert.deepEqual(turns,[start.order[1],'contra',start.order[2],start.order[3],FOE])
  const next=await read()
  assert.equal(next.turn,2)
  assert.equal(await p.locator('.boss.awakened strong').textContent(),name)
- if(level===1)assert.equal(await p.locator('.member.critical').count(),3)
+ if(level===1)assert.equal(await p.locator('.member.critical').count(),4)
  if(mute){
    assert.equal(await p.evaluate(()=>loops.length),0)
    await press('roomMenu');await press('sound');await press('close')
@@ -111,25 +111,25 @@ async function recovery(b,html){
  const save=fixture(1),s=save.s
  s.captain=s.active=save.i=0
  save.mode='share';s.relay=true;s.players.forEach(p=>p.bot=false)
- s.order=[0,2,1]
+ s.order=[0,2,3,1]
  s.awakened=true;s.bossHp=restoredLife(s);s.rushAt=s.turn
  s.hp=ids.map(i=>Math.round(stats(s,i).hp*.3))
  await p.evaluate(initTest,save);await p.setContent(html)
  await click(p,'continue')
  await p.evaluate(()=>window.advance(1))
- assert.equal(await p.locator('.member.critical').count(),3)
+ assert.equal(await p.locator('.member.critical').count(),4)
  assert.match(await p.locator('#strikeLabel').textContent(),/Contra-ataque/)
  await click(p,'cast',1)
  await p.evaluate(()=>window.advance(3900))
  await p.evaluate(()=>window.advance(41))
  assert.equal(await p.locator('.member.critical').count(),0)
- assert.equal(await p.locator('.member').count(),3)
+ assert.equal(await p.locator('.member').count(),4)
  await p.close()
  console.log('Alerta de contra-ataque e saída da faixa vermelha por cura no celular')
 }
 ;(async()=>{
  const html=readFileSync('.build/Cubo-Prime.html','utf8')
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl','--autoplay-policy=no-user-gesture-required']})
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl','--autoplay-policy=no-user-gesture-required']})
  try{
    await recovery(b,html)
    for(let n=1;n<=lastLevel;n++){

@@ -1,6 +1,7 @@
 import {T,pi,tau,S,C,group,mesh,v,box,egg,disk,ring,tube,gem,polygon,lathe,beam,taper,rock,king,lightmap,batch,sides,lightGold} from './shape.js'
 import {spellcraft} from './spellcraft.js'
 import {sigil} from './arcana.js'
+import {FOE} from '../src/content.js'
 import {castColor} from '../src/magic.js'
 const white='#fffce0',ice='#bdfdff',gold='#ffb72d'
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -525,27 +526,27 @@ function enemyMagic({piece,color,zones,hit,enraged,rapid},k){
    }
  })
 }
-export function sequenceFX(root,action,eco){
- const {actor:i,key:k,target:team,zones}=action
- const start=i===3?v(0,3.98,-6.044):v(team[i][0],1.701,team[i][1]-.188)
+export function sequenceFX(root,action,eco,allies=action.target){
+ const {actor:i,key:k,target:team,zones}=action,foe=i===FOE
+ const start=foe?v(0,3.98,-6.044):v(team[i][0],1.701,team[i][1]-.188)
  const aim=v(0,3.246,-4.652)
  const color=castColor(action)
  const timelineFX=timeline(root),{node,piece,seek}=timelineFX
  const hit=(action.impact-action.start-action.wind)/action.length
- if(i===3)enemyMagic({piece,color,zones,hit,enraged:action.enraged,rapid:action.rapid},k)
+ if(foe)enemyMagic({piece,color,zones,hit,enraged:action.enraged,rapid:action.rapid},k)
  else{
-  ;[crownMagic,berserker,archer][i]({piece,origin:start,aim,team,hit,color},k)
+  ;[crownMagic,berserker,archer,crownMagic][i]({piece,origin:start,aim,team:i===3&&k===1?[team[i]]:allies,hit,color},k)
   // A supporting cast still deals damage. Its second impact is on the enemy.
-  if((i===0&&k<3)||(i===1&&k===1)){
+  if(((i===0||i===3)&&k<3)||(i===1&&k===1)){
    piece(hit-.127,hit+.418,aim,p=>{
     for(const f of sides)gem(p,0,0,0,.11,2.662,.152,f>0?white:color).rotation.z=f*.77
     lightmap(p,0,0,.61,6.483,color,.76)
    },(p,u)=>{p.scale.setScalar(.211+.773*pulse(u));p.rotation.z=.644*u})
   }
  }
- const charge=group(node,start.x,0,start.z),height=i===3?3.538:1.545,scale=i===3?2.58:1
+ const charge=group(node,start.x,0,start.z),height=foe?3.538:1.545,scale=foe?2.58:1
  const floor=sigil(charge,0,.111,.044,3.471*scale,color,.94);floor.rotation.x=-pi/2
- const wheel=sigil(charge,0,height,i===3?-3.472:.792,3.72*scale,color,.822)
+ const wheel=sigil(charge,0,height,foe?-3.472:.792,3.72*scale,color,.822)
  const orbit=group(charge,0,height,0)
  for(let j=0;j<26;j++){
    const a=j*2.4
@@ -554,7 +555,7 @@ export function sequenceFX(root,action,eco){
  batch(orbit)
  const glow=lightmap(charge,0,height,-.313,3.318*scale,color,.394)
  const feathers=i===0?wings(charge,color):null
- const layers=spellcraft(node,action,start,aim,eco)
+ const layers=spellcraft(node,action,start,aim,eco,allies)
  return {node,run(shot,tip,camera){
    const {charge:u,release:f}=shot
    layers(shot,tip,camera)
@@ -563,9 +564,9 @@ export function sequenceFX(root,action,eco){
     const flash=1-ease(f*5.76),a=(.417+.632*u)*flash
     feathers?.(u,f)
     wheel.scale.setScalar(.44+.6*ease(u));wheel.rotation.z=u*1.04
-    wheel.material.opacity=(i===3?.173:.366)*a;floor.material.opacity=(i===3?.412:.82)*a
+    wheel.material.opacity=(foe?.173:.366)*a;floor.material.opacity=(foe?.412:.82)*a
     floor.rotation.z=-u*1.439;floor.scale.setScalar(.216+.84*ease(u*2.13))
-    glow.material.opacity=(i===3?.22:.252)*a
+    glow.material.opacity=(foe?.22:.252)*a
     orbit.rotation.y=u*4.916;orbit.position.y=height*(.22+u)
     orbit.scale.setScalar((1.24-.521*u)*scale*flash)
    }

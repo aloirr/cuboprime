@@ -1,21 +1,22 @@
 import {hairstyle} from './hair.js'
 import {magic} from '../src/magic.js'
 import {cape,costume} from './costume.js'
-import {T,group,egg,box,tube,beam,gem,king,disk,ring,taper,equip,charm,lathe,shadow,lightmap,pi,tau,S,C,gilt,lightGold,night,chrome,ink,batch,sides} from './shape.js'
-export const tint=['#3270eb','#129456','#f23936']
-export const bright=['#64eeff','#6fffad','#ffce54']
-const base=['#132764','#065341','#9e1624']
-const hair='#21192c'
+import {T,mesh,sphere,group,egg,box,tube,beam,gem,king,disk,ring,taper,equip,charm,lathe,shadow,lightmap,pi,tau,S,C,gilt,lightGold,night,chrome,ink,batch,sides} from './shape.js'
+export const tint=['#3270eb','#129456','#f23936','#7b42e8']
+export const bright=['#64eeff','#6fffad','#ffce54','#d8a8ff']
+const base=['#132764','#065341','#9e1624','#37186e']
+const hair='#21192c',stubble='#5c3a2a'
 function face(p,id,gear){
  const normal=group(),weary=group(),flinch=group(),furious=group()
- const dad=id===1,kid=id===2,teen=id===0,skin=kid?'#ffcfb2':dad?'#f4bd99':'#fac6a4'
+ const dad=id===1,kid=id===2,teen=id===0,nerd=id===3,skin=nerd?'#fbd0b3':kid?'#ffcfb2':dad?'#f4bd99':'#fac6a4'
  egg(p,0,0,0,.489,.526,.461,skin)
  egg(p,0,-.154,.094,.43,.383,.392,skin)
  if(dad){egg(p,0,-.263,.049,.469,.318,.437,hair);egg(p,0,-.209,.29,.373,.225,.216,skin)}
+ if(nerd){egg(p,0,-.256,.05,.456,.282,.428,stubble);egg(p,0,-.204,.292,.384,.228,.216,skin)}
  for(const f of sides){
   egg(p,f*.46,-.065,0,.09,.134,.092,skin)
   const x=f*.19
-  const y=dad?-.039:-.063
+  const y=dad||nerd?-.039:-.063
   const eye=group(normal,x,y,.432)
   eye.rotation.y=f*.32
   const h=kid?.141:.111
@@ -26,7 +27,7 @@ function face(p,id,gear){
   egg(eye,-.03,.042,.077,.024,.029,.013,'#ffffff',true)
   egg(eye,.034,-.054,.071,.012,.013,.008,'#ffffff',true)
   taper(eye,[-.117,h*.66,.052],[0,h*1.61,.04],[.117,h*.64,.048],.015,.012,ink)
-  taper(eye,[-.122,h+.055,.017],[0,h+.107,.025],[.122,h+.05,.016],dad?.029:.018,.02,ink).rotation.z=f*.18
+  taper(eye,[-.122,h+.055,.017],[0,h+.107,.025],[.122,h+.05,.016],dad?.029:.021,nerd?stubble:ink).rotation.z=f*.18
   const glare=group(furious,x,y,.437)
   glare.rotation.y=f*.32
   egg(glare,0,0,0,.119,h*.69,.047,'#fff4e6').rotation.z=f*.29
@@ -55,6 +56,7 @@ function face(p,id,gear){
    beam(p,[f*.36,-.027,.438],[f*.5,-.016,0],.018,ink)
   }
   if(dad)taper(p,[0,-.235,.501],[.13*f,-.232,.503],[.251*f,-.333,.407],.045,.025,hair)
+  if(nerd)taper(p,[0,-.228,.5],[.118*f,-.226,.5],[.22*f,-.31,.42],.028,.015,stubble)
  }
  if(teen)beam(p,[-.057,-.029,.564],[.057,-.029,.564],.019,ink)
  egg(p,0,-.178,.485,.037,.028,.024,skin)
@@ -102,6 +104,8 @@ function focusLight(prop,hand,id){
  else if(id===1)for(let j=0;j<4;j++){
     const a=j*pi/2
     gem(orbit,.338*S(a),.338*C(a),0,.054,.136,.028,lightGold).rotation.z=-a
+ }else if(id===3){
+    mesh(orbit,new T.IcosahedronGeometry(.19,0),'#e6c2ff',0,0,0,true)
  }
  else{
    const ray=group(draw)
@@ -126,15 +130,15 @@ function focusLight(prop,hand,id){
 }
 export function makeHero(root,id,gear=false){
  const pivot=group(root),model=group(pivot),body=group(model),head=group(body,0,2.365,0),suit=group(body)
- const shineColor=['#4cffff','#53ffd1','#ffec57'][id]
- const c=gear?['#9fe5ff','#033435','#fff079'][id]:tint[id],d=gear?['#f8faff','#131831','#ff9615'][id]:base[id],gold=gear?['#bffaff','#39ebc1','#fff2af'][id]:gilt
- const height=[1.072,1.035,.841][id]
+ const shineColor=['#4cffff','#53ffd1','#ffec57','#dc9eff'][id]
+ const c=gear?['#9fe5ff','#033435','#fff079','#c69eff'][id]:tint[id],d=gear?['#f8faff','#131831','#ff9615','#f5eeff'][id]:base[id],gold=gear?['#bffaff','#39ebc1','#fff2af','#e8ccff'][id]:gilt
+ const height=[1.072,1.035,.841,1.042][id]
  model.scale.set(height*.948,height*1.133,height*.948)
  const feet=[],arms=[]
- const adult=id===1,kid=id===2
- const w=adult?.502:.392
+ const adult=id===1,kid=id===2,nerd=id===3
+ const w=adult?.502:nerd?.435:.392
  shadow(pivot,0,.025,0,1.78,1.21,.52)
- const expression=face(head,id,gear);head.scale.setScalar([.788,.704,.921][id]);head.scale.y*=.852;head.position.y=kid?2.255:adult?2.176:2.213
+ const expression=face(head,id,gear);head.scale.setScalar([.788,.704,.921,.748][id]);head.scale.y*=.852;head.position.y=kid?2.255:adult?2.176:nerd?2.195:2.213
  const cloth=cape(body,id,gear)
  const top=lathe(suit,0,0,0,[[.33,.888],[.378,1],[.32,1.185],[w,1.65],[.32,1.822],[.21,1.9]],d,16)
  top.scale.z=.767
@@ -148,7 +152,8 @@ export function makeHero(root,id,gear=false){
    egg(ac,0,0,0,.203,.206,.125,gear?chrome:d)
    beam(suit,[f*.325,1.716,.167],[f*.02,1.367,.312],.028,gold)
  }
- charm(suit,0,1.595,.352,.106,bright[id])
+ if(nerd)mesh(suit,new T.IcosahedronGeometry(.118,0),bright[id],0,1.595,.365,true)
+ else charm(suit,0,1.595,.352,.106,bright[id])
  egg(suit,0,1.106,0,.39,.096,.309,'#5d301f')
  box(suit,0,1.111,.318,.165,.14,.069,gold,.02)
  egg(suit,.323,1.034,.144,.131,.144,.111,'#8b4431')
@@ -205,6 +210,7 @@ export function makeHero(root,id,gear=false){
    ring(gauntlet,0,-.257,0,.127,.026,gold,12,false)
    tube(gauntlet,0,-.153,0,.143,.139,.162,c,10)
    egg(gauntlet,0,-.381,0,.141,.151,.131,'#392436')
+   if(nerd&&f===-1)for(let b=0;b<10;b++)sphere(gauntlet,.116*C(b*tau/10),-.305,.116*S(b*tau/10),.024,'#181322')
    charm(gauntlet,0,-.156,.139,.055,bright[id]);batch(gauntlet)
    shoulder.rotation.z=f*.113
    arms.push({shoulder,arm,f})

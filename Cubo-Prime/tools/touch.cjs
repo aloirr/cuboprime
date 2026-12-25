@@ -7,9 +7,9 @@ const {newGame,pilot,beginLevel,step}=require('../src/game.js')
 const {crystalPos}=require('../src/cities.js')
 const {challenge}=require('../src/questions.js')
 const file=readFileSync('.build/Cubo-Prime.html','utf8')
-function saved(fight){
+function saved(fight,fullParty=false){
  const s=newGame(64,1)
- s.players=[0,1,2].map(i=>pilot(i,undefined,i!==1))
+ s.players=fullParty?[0,1,2,3].map(i=>pilot(i,undefined,i!==1)):[null,pilot(1),null,null]
  if(fight){s.level=10;s.completed=9}
  beginLevel(s)
  if(fight)step(s,1,{type:'answer',choice:challenge(s,1).correct,epoch:s.epoch,pos:crystalPos(s,1)},0)
@@ -19,9 +19,9 @@ const center=b=>[b.x+b.width/2,b.y+b.height/2]
 const inside=([x,y],r)=>x>=r.x&&y>=r.y&&x<=r.x+r.width&&y<=r.y+r.height
 const viewports=[[844,390],[393,852],[740,360],[375,667],[320,568],[568,320],[430,932],[1024,768],[812,300],[360,640]]
 ;(async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  try{
- for(const fight of [false,true]){
+ for(const [fight,fullParty] of [[false,false],[true,false],[true,true]]){
   const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message.slice(0,140)))
@@ -34,7 +34,7 @@ const viewports=[[844,390],[393,852],[740,360],[375,667],[320,568],[568,320],[43
   const ring=()=>p.locator('#pad').boundingBox()
   const snapshot=async title=>p.screenshot({path:'/tmp/pad-'+(fight?'luta-':'mapa-')+title+'.jpg',type:'jpeg',quality:92})
   const press=(k,v)=>click(p,k,v)
-  await p.evaluate(initTest,saved(fight))
+  await p.evaluate(initTest,saved(fight,fullParty))
   await p.setContent(file)
   await press('continue');await tick()
   await p.evaluate(()=>document.fonts.ready)

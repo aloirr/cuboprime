@@ -102,8 +102,8 @@ public final class Prova extends Instrumentation {
             for(String name:a.list("www/musica")){
                 check(client,a,"musica/"+name); n++;
             }
-            ok(n==38,"quantidade");
-            mark("38 recursos conferidos. Intervalos, tamanho e posição de leitura das 17 mídias passaram");
+            ok(n==48,"quantidade");
+            mark("48 recursos conferidos. Intervalos, tamanho e posição de leitura das 18 mídias passaram");
             for(String name:new String[]{"musica/batalha.mp3","vitoria.mp4"}) {
                 MediaMetadataRetriever meta=new MediaMetadataRetriever();
                 try(AssetFileDescriptor fd=a.openFd("www/"+name)) {

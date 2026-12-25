@@ -1,6 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const {newGame,beginLevel,stats,pilot}=require('../src/game.js')
+const {FOE}=require('../src/content.js')
 const {designFor,crystalPos}=require('../src/cities.js')
 const {challenge}=require('../src/questions.js')
 const {itinerary}=require('./routes.mjs')
@@ -15,7 +16,7 @@ const server=require('node:http').createServer((req,res)=>{
 })
 ;(async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  try{
  const extras=Array.from({length:17},(_,n)=>n+11).flatMap(n=>isForkStage(n)?[[n,0],[n,1]]:[[n,0]])
  const originals=Array.from({length:6},(_,n)=>[n+1,0])
@@ -28,7 +29,7 @@ const server=require('node:http').createServer((req,res)=>{
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
   const state=newGame(21936)
-  state.players=[0,1,2].map(i=>pilot(i,undefined,i!==hero));state.completed=level-1;state.level=level
+  state.players=[null,pilot(hero),null,null];state.completed=level-1;state.level=level
   state.path=forks.filter(f=>f.after<level).map(f=>f.options[side].seal)
   const city=regionOf(state)
   beginLevel(state)
@@ -132,7 +133,7 @@ const server=require('node:http').createServer((req,res)=>{
   assert.ok(await button(p,'cast').count())
   const order=(await getState(p)).order
   await press('cast',1)
-  for(const who of [...order,3]){
+  for(const who of [...order,FOE]){
     const a=(await getState(p)).action
     assert.equal(a.actor,who)
     assert.equal(await button(p,'cast').count(),0)

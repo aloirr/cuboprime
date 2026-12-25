@@ -61,7 +61,7 @@ const wait=p=>new Promise(r=>setTimeout(r,p))
   await navigate(0,393,852)
   await navigate(2,360,800)
   assert.equal(new Set(keys).size,3)
-  await Promise.all(pages.map(p=>p.getByText('3/3').waitFor()))
+  await Promise.all(pages.map(p=>p.getByText('3/4').waitFor()))
   console.log('Três clientes com armazenamento isolado entraram pelo mesmo código.')
   await tap(1,'start')
   await Promise.all(pages.map(async (page,i)=>{

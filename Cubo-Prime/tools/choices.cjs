@@ -20,7 +20,7 @@ for(let bits=0;bits<64&&results.size<endings.length;bits++){
 assert.equal(results.size,7)
 const errors=[]
 async function run(){
- const browser=wk?await webkit.launch({executablePath:wk}):await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
+ const browser=wk?await webkit.launch({executablePath:wk}):await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-webgl']})
  const open=async(s,width=393,height=852)=>{
     const p=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1})
     p.on('pageerror',e=>{errors.push(e.message);console.warn(e.message.slice(0,160))})
@@ -65,7 +65,7 @@ async function run(){
      assert.equal(await p.locator('h1').innerText(),f.title)
      assert.ok(await button(p,'vote').isDisabled())
      if(j===0){await snap(p,'escolha');await tap(p,'map');await snap(p,'mapa');await tap(p,'close')}
-     for(const [k,key] of [0,1,1].entries()){
+     for(const [k,key] of [0,1,1,1].entries()){
        await tap(p,'pickRoute',key)
        assert.equal(await button(p,'pickRoute',key).getAttribute('aria-pressed'),'true')
        if(k===0&&j===0){
@@ -77,7 +77,7 @@ async function run(){
        if(k===0&&j!==0)await snap(p,'rota-'+j)
        await tap(p,'vote')
        const now=await save(p)
-       if(k<2){
+       if(k<3){
          assert.equal(now.s.votes.filter(x=>x!==null).length,k+1)
          assert.ok((await p.locator('.voteLine').innerText()).includes(heroes[now.i].name))
        }else{
@@ -104,7 +104,7 @@ async function run(){
        for(const [width,height] of [[320,568],[568,320],[844,390],[1366,768],[393,852]]){
          await p.setViewportSize({width,height});await snap(p,'final-'+width)
        }
-       await tap(p,'rank');assert.equal(await p.locator('.rank .row').count(),3);await snap(p,'placar')
+       await tap(p,'rank');assert.equal(await p.locator('.rank .row').count(),4);await snap(p,'placar')
        await tap(p,'close');await tap(p,'album');await snap(p,'album')
        await tap(p,'memory',6);await snap(p,'lembranca');await tap(p,'close')
        await tap(p,'replay');await snap(p,'rever')

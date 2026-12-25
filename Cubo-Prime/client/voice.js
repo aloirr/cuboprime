@@ -42,7 +42,8 @@ export function roomVoice(toast){
   const app=document.getElementById('app')
   if(app)app.classList.toggle('onAir',!!call)
   const count=call?[...call.links.values()].filter(l=>l.connected).length:0
-  const status=!call?'Ativar microfone':!call.ready?'Cancelar':count?'Voz · '+(count+1)+'/3':'Microfone ligado'
+  const total=call?Math.max(count+1,call.total||0):4
+  const status=!call?'Ativar microfone':!call.ready?'Cancelar':count?'Voz · '+(count+1)+'/'+total:'Microfone ligado'
   for(const el of document.querySelectorAll('[data-do="mic"]')){
    el.setAttribute('aria-pressed',String(!!call))
    el.setAttribute('aria-label',call?status+'. Desligar microfone':status)
@@ -121,6 +122,7 @@ export function roomVoice(toast){
   if(call!==c)return
   if(!Array.isArray(seats)){fail(c);return}
   c.last=Date.now()
+  c.total=seats.filter(Boolean).length+1
   seats.forEach((remote,j)=>{
    if(j===c.me)return
    let link=c.links.get(j)

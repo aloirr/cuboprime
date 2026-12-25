@@ -25,14 +25,14 @@ test('as 64 sequências terminam em sete desfechos e passam por 30 transformaç�
  assert.equal(lastLevel,30)
  assert.deepEqual(forks.map(f=>f.after),[10,13,17,20,23,26])
  const seen=endings.map(()=>0),paths=new Set()
- const names=new Set(),forms=new Set(),rules=new Set(),leads=[0,0,0]
+ const names=new Set(),forms=new Set(),rules=new Set(),leads=ids.map(()=>0)
  for(let bits=0;bits<64;bits++){
   const r=journey({bits,shopping:!!(bits%2),seed:Math.imul(bits+1,0x9e3779b1)>>>0,onPhase:s=>{
    if(s.phase!=='fight')return
    names.add(encounter(s).name);forms.add(formOf(s).name)
    if(s.level>=11)rules.add(fightRule(s))
    if(!bits)leads[s.order[0]]++
-   if(s.level>1)assert.notEqual(s.order[2],0,'o paladino precisa poder lançar o Roque antes da resposta')
+   if(s.level>1)assert.ok(s.order[0]===0||s.order[1]===0,'o paladino precisa poder lançar o Roque antes da resposta')
   }})
   const {s}=r
   assert.ok(r.won)
@@ -48,7 +48,7 @@ test('as 64 sequências terminam em sete desfechos e passam por 30 transformaç�
   seen[id]++
  }
  assert.deepEqual(seen,[4,4,4,14,14,14,10])
- assert.deepEqual(leads,[10,10,10])
+ assert.ok(leads.every(n=>n>=7&&n<=8))
  assert.equal(paths.size,64);assert.equal(names.size,36);assert.equal(forms.size,36)
  assert.equal(rules.size,10)
 })
@@ -83,7 +83,7 @@ test('só humanos votam, uma vez por escolha, com desempate do líder e proteç�
  for(const invalid of [undefined,null,'0',2,-1,false])assert.throws(()=>send(s,0,'vote',invalid),RuleError)
  send(s,1,'vote',1)
  assert.throws(()=>send(s,1,'vote',0),RuleError)
- send(s,2,'vote',0)
+ send(s,2,'vote',0);send(s,3,'vote',0)
  assert.equal(s.phase,'choice')
  send(s,0,'vote',0)
  assert.deepEqual(s.path,[0]);assert.equal(s.level,11)
@@ -93,7 +93,7 @@ test('só humanos votam, uma vez por escolha, com desempate do líder e proteç�
  send(duo,1,'vote',1);send(duo,2,'vote',0)
  assert.deepEqual(duo.path,[1])
  const solo=atVote([1]);send(solo,1,'vote',0)
- assert.equal(solo.level,11);assert.deepEqual(solo.votes,[null,null,null])
+ assert.equal(solo.level,11);assert.deepEqual(solo.votes,[null,null,null,null])
 })
 
 test('a campanha anterior continua na décima recompensa sem conceder créditos em dobro',()=>{
@@ -122,7 +122,7 @@ test('retomar uma escolha recupera a ficha daquela fase, preserva vagas atuais e
  assert.deepEqual(s.players,sheet);assert.equal(s.blessing,false)
  assert.equal(s.completed,20);assert.equal(s.phase,'choice')
  assert.throws(()=>send(s,1,'revisit',0),RuleError)
- send(s,1,'vote',1);send(s,2,'vote',1)
+ send(s,1,'vote',1);send(s,2,'vote',1);send(s,3,'vote',1)
  const after=s.path.slice()
  s.phase='lost';send(s,1,'retry')
  // Skipping an already solved quest lets the ally answer its crystal immediately.
@@ -156,7 +156,7 @@ test('os cristais dão três opções distintas, dicas e explicações em todas 
     assert.equal(new Set(questions.map(q=>q.topic)).size,3)
     for(const q of questions){
      assert.ok(q.question&&q.why&&q.clue)
-     assert.ok(ids.includes(q.correct))
+     assert.ok([0,1,2].includes(q.correct))
      assert.equal(new Set(q.choices).size,3,q.question+' / '+q.choices.join())
      assert.ok(q.choices.every(c=>typeof c==='string'&&c.length>0&&!/undefined|NaN/.test(c)))
     }
@@ -172,7 +172,7 @@ test('sala real em memória resolve votos concorrentes, reconecta e libera uma v
   return res.json()
  }
  const {code}=await tell(1,'create',{seat:1})
- for(const i of [0,2])await tell(i,'join',{code,seat:i})
+ for(const i of [0,2,3])await tell(i,'join',{code,seat:i})
  // Only the starting point is staged. All subsequent moves use the Worker.
  const row=await db.prepare('SELECT data FROM trio_rooms LIMIT 1').bind().first()
  const stored=JSON.parse(row.data)
@@ -183,12 +183,12 @@ test('sala real em memória resolve votos concorrentes, reconecta e libera uma v
  const repeat=await tell(0,'vote',{code,epoch,key:0,id:'first'})
  assert.equal(first.revision,repeat.revision)
  const recon=await tell(0,'join',{code,seat:0})
- assert.deepEqual(recon.game.votes,[0,null,null])
+ assert.deepEqual(recon.game.votes,[0,null,null,null])
  await tell(1,'release',{code,seat:0})
- const again=await tell(3,'join',{code,seat:0})
- assert.deepEqual(again.game.votes,[null,null,null])
- await Promise.all([3,1,2].map(i=>tell(i,'vote',{code,epoch,key:i===1?0:1})))
- const views=await Promise.all([3,1,2].map(i=>tell(i,'poll',{code})))
+ const again=await tell(4,'join',{code,seat:0})
+ assert.deepEqual(again.game.votes,[null,null,null,null])
+ await Promise.all([4,1,2,3].map(i=>tell(i,'vote',{code,epoch,key:i===1?0:1})))
+ const views=await Promise.all([4,1,2,3].map(i=>tell(i,'poll',{code})))
  for(const v of views){
    assert.equal(v.game.level,11)
    assert.equal(v.game.phase,'walk')
@@ -218,10 +218,10 @@ test('o mesmo álbum guarda sete caminhos, resiste à repetição e segue para u
  assert.equal(game.unlocked.length,7);assert.ok(game.blessing)
 })
 
-test('trocar o líder mantém os pontos do trio e o Roque intercepta o primeiro contra-ataque de Nix',()=>{
+test('trocar o líder mantém os pontos da equipe e o Roque intercepta o primeiro contra-ataque de Nix',()=>{
  for(const seed of [14,86,239,1001]){
    const grades=ids.map(cap=>journey({until:10,seed,cap,variation:true,shopping:[2]}).s.players.map(p=>p.score))
-   assert.deepEqual(grades[0],grades[1]);assert.deepEqual(grades[1],grades[2])
+   assert.deepEqual(grades[0],grades[1]);assert.deepEqual(grades[1],grades[2]);assert.deepEqual(grades[2],grades[3])
  }
  let s
  journey({until:2,onPhase:b=>{if(b.phase==='fight'&&b.level===2)s=structuredClone(b)}})
@@ -235,5 +235,5 @@ test('trocar o líder mantém os pontos do trio e o Roque intercepta o primeiro 
  assert.ok(s.action.echo)
  assert.equal(s.shield,20)
  advanceCombat(s,s.action.impact)
- assert.deepEqual(s.events.at(-1).harm,[0,0,0])
+ assert.deepEqual(s.events.at(-1).harm,[0,0,0,0])
 })

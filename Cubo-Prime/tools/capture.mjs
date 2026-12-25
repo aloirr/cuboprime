@@ -5,14 +5,14 @@ import {forks,modelOf} from '../src/saga.js'
 import {introMs} from '../src/encounter.js'
 import {timing} from '../src/magic.js'
 import {crystalPos} from '../src/cities.js'
-import {ids} from '../src/content.js'
+import {ids,FOE} from '../src/content.js'
 import {challenge} from '../src/questions.js'
 import {createRequire} from 'node:module'
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
 const require=createRequire(import.meta.url)
 const {chromium}=require('playwright')
 const base=process.argv[2]||'offline'
-const targets=process.argv.slice(3).flatMap(m=>m==='spells'?ids.flatMap(i=>[0,1,2,3,4].map(k=>'10m-'+i+'-'+k)):m==='foes'?Array.from({length:10},(_,j)=>(j+1)+'m-3'):[m])
+const targets=process.argv.slice(3).flatMap(m=>m==='spells'?ids.flatMap(i=>[0,1,2,3,4].map(k=>'10m-'+i+'-'+k)):m==='foes'?Array.from({length:10},(_,j)=>(j+1)+'m-'+FOE):[m])
 const w=Number(process.env.W||1560),h=Number(process.env.H||836)
 const dir=process.env.OUT||'/tmp/capture'
 const reel=Number(process.env.REEL||0)
@@ -58,18 +58,18 @@ function init(local){
    return list.length
  }
 }
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
  for(const arg of targets){
    const evolve=arg.includes('u'),strong=arg.includes('b'),injury=arg.includes('d')
    const level=parseInt(arg),power=arg.includes('m')||evolve||strong||injury,round=arg.includes('r'),combat=power||round||arg.includes('f'),actor=Number(arg.split('-')[1]||1)
-   const hero=actor===3?1:actor
+   const hero=actor===FOE?1:actor
    const opening=arg.includes('i')
    const save=snapshot(level,combat&&!opening,hero)
-   const key=actor===3?modelOf(save.s)-1:Number(arg.split('-')[2]||0)
+   const key=actor===FOE?modelOf(save.s)-1:Number(arg.split('-')[2]||0)
    const choosing=arg.includes('q')
    if(choosing){
-      save.s.phase='reward';save.s.completed=level;save.s.ready=[true,true,true]
+      save.s.phase='reward';save.s.completed=level;save.s.ready=ids.map(()=>true)
       refresh(save.s)
       if(save.s.phase!=='choice')throw Error('A fase não oferece uma rota.')
    }
@@ -81,7 +81,7 @@ try{
      save.mode='share';save.s.relay=true
      save.s.players.forEach(p=>p.bot=false)
    }
-   if(actor===3){
+   if(actor===FOE){
      const s=save.s
      if(level===10&&arg.includes('z')){
        s.bossHp=s.maxBoss*.48
@@ -90,14 +90,14 @@ try{
      }
      if(evolve||strong)s.bossHp=1
      step(s,1,{type:'cast',turn:s.turn,epoch:s.epoch,key:0},80000)
-     while(s.action&&s.action.actor!==3)advanceCombat(s,s.action.until)
+     while(s.action&&s.action.actor!==FOE)advanceCombat(s,s.action.until)
      if(strong){
        if(s.action?.kind!=='form')throw Error('Missing form')
        advanceCombat(s,s.action.until)
-       while(s.action&&s.action.actor!==3)advanceCombat(s,s.action.until)
+       while(s.action&&s.action.actor!==FOE)advanceCombat(s,s.action.until)
        if(!arg.includes('e')&&s.action?.echo){
          advanceCombat(s,s.action.until)
-         while(s.action&&s.action.actor!==3)advanceCombat(s,s.action.until)
+         while(s.action&&s.action.actor!==FOE)advanceCombat(s,s.action.until)
        }
      }
      if(injury){
@@ -108,7 +108,7 @@ try{
          s.relay=true;s.players.forEach(p=>p.bot=false)
        }
      }
-     if(s.action?.actor!==3)throw Error('Missing foe')
+     if(s.action?.actor!==FOE)throw Error('Missing foe')
    }
    if(!combat&&process.env.AT)save.s.pos[hero]=process.env.AT.split(",").map(Number)
    const p=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:1})
@@ -179,11 +179,11 @@ try{
    }
    if(round){
      if(!reel)throw Error('Use REEL=24')
-     const keys=process.env.MOVES?.split(',').map(Number)??[4,2,4]
+     const keys=process.env.MOVES?.split(',').map(Number)??[4,2,4,4]
      let waiting=0,ended=0,prev='',shots=0
      const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cp_local')).s)
      await p.addStyleTag({content:'#toast{display:none!important}*{transition:none!important}'})
-     for(let j=0;j<reel*22;j++){
+     for(let j=0;j<reel*26;j++){
        const s=await state()
        if(!s.action){
          if(s.turn>1){if(++ended>reel*1.132)break}
@@ -202,7 +202,7 @@ try{
        if(failures.length||await p.evaluate(()=>localStorage.getItem('cp_lite')==='true'))throw Error('WebGL unavailable')
        await p.screenshot({path:dir+'/'+String(sequence++).padStart(5,'0')+'.jpg',type:'jpeg',quality:93,timeout:42000})
      }
-     if(!ended||shots!==4)throw Error('Incomplete round')
+     if(!ended||shots!==5)throw Error('Incomplete round')
      writeFileSync(dir+'/timing.json',JSON.stringify({reel,scenes,entrances,duration:sequence/reel}))
      console.log('quadros',sequence)
      await p.close();continue
@@ -210,9 +210,9 @@ try{
    if(power){
      await p.addStyleTag({content:'*{transition:none!important}'})
      const a=save.s.action
-     const t=evolve?{wind:a.wind,hit:a.wind,total:a.until-a.start}:timing(actor,key,actor===3?0:stats(save.s,actor).delay,strong)
+     const t=evolve?{wind:a.wind,hit:a.wind,total:a.until-a.start}:timing(actor,key,actor===FOE?0:stats(save.s,actor).delay,strong)
      if(injury)t.total+=1540
-     if(actor!==3)await p.evaluate(k=>document.querySelector('[data-do=cast][data-key="'+k+'"]').click(),key)
+     if(actor!==FOE)await p.evaluate(k=>document.querySelector('[data-do=cast][data-key="'+k+'"]').click(),key)
      if(!await p.locator('.castHeading').count())throw Error('Missing header')
      if(reel){
        const actual=await p.evaluate(()=>JSON.parse(localStorage.getItem('cp_local')).s.action)
@@ -228,7 +228,7 @@ try{
      }else{
        let previous=1
        const steps=evolve?[['dim',871],['ignite',t.hit+29],['ascend',t.hit+345],['form',t.hit+1196]]:[['charge',t.wind*.83],['flight',t.wind+(t.hit-t.wind)*.72],['impact',t.hit+82]]
-       if(process.env.INSERT&&actor!==3&&!evolve)steps.unshift(['anime',t.wind*.43])
+       if(process.env.INSERT&&actor!==FOE&&!evolve)steps.unshift(['anime',t.wind*.43])
        if(injury)steps.push(['recoil',t.hit+199],['stagger',t.hit+342],['winded',t.hit+516],['breath',t.hit+(strong?581:806)],['rest',t.hit+1300],['down',t.hit+1520])
        for(const [mark,q] of steps){
          if(injury)while(q-previous>109){await frame(93);previous+=93}
